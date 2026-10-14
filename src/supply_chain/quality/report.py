@@ -26,6 +26,11 @@ _SEVERITY_ORDER = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
 Detail = int | float | str | None
 
 
+def _md_cell(text: str) -> str:
+    """Escape characters that would break a Markdown table cell."""
+    return text.replace("|", r"\|").replace("\n", " ")
+
+
 @dataclass(frozen=True, slots=True)
 class CheckResult:
     """Outcome of one rule. Contains counts and row references, never record values."""
@@ -125,7 +130,7 @@ class QualityReport:
             details = "; ".join(f"{k}={v}" for k, v in sorted(r.details.items())) or "-"
             outcome = "pass" if r.passed else "FAIL"
             lines.append(
-                f"| {r.severity.value} | `{r.rule_id}`: {r.description} | {outcome} | "
-                f"{r.affected:,} / {r.population:,} {r.unit} | {details} |"
+                f"| {r.severity.value} | `{r.rule_id}`: {_md_cell(r.description)} | {outcome} | "
+                f"{r.affected:,} / {r.population:,} {r.unit} | {_md_cell(details)} |"
             )
         return "\n".join(lines) + "\n"

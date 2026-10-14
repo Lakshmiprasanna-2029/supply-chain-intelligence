@@ -101,4 +101,10 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0 (14 files);
   `git diff --check` → 0.
 - **Known issues:** none.
-- **Next prerequisite:** independent test phase `phase/test-02-data-quality`.
+- **Defect found by independent test phase (fixed):** QA test
+  `TestReportContract::test_markdown_table_rows_have_consistent_columns` showed the
+  Markdown report broke its table for `range.extreme_quantity`, whose description
+  contains `|quantity|` (expected 5 cells per row, actual 7). Fixed in commit
+  `fix: escape pipes in markdown quality report cells` (cells escape `|` and newlines);
+  unit regression added. After the fix: 106 passed; ruff/format/mypy/diff-check exit 0.
+- **Next prerequisite:** re-run independent test phase `phase/test-02-data-quality`.

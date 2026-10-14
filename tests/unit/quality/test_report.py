@@ -104,3 +104,10 @@ def test_row_refs_never_contain_values(clean_frame: pd.DataFrame) -> None:
     result = run_quality_checks(broken).get("schema.required_values")
     assert result.row_refs == ("p:1", "p:2")
     assert "United Kingdom" not in json.dumps(result.to_dict())
+
+
+def test_markdown_escapes_pipes_in_cells() -> None:
+    report = QualityReport("x", (CheckResult("a.b", "|qty| <= 1", Severity.INFO, True, 0, 1),))
+    row = report.to_markdown().splitlines()[-1]
+    assert r"\|qty\| <= 1" in row
+    assert row.count(" | ") == 4
