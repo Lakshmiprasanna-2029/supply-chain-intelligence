@@ -10,8 +10,8 @@ backtests in Phase 07, so no score in this document or the code is claimed.
 from supply_chain.forecasting import MovingAverage, run_forecast
 
 result = run_forecast(demand, MovingAverage(window=28), cutoff="2011-09-30", horizon=28)
-result.forecasts   # stock_code, cutoff, date, step, model, forecast
-result.metadata    # model, params (+hash), cutoff, horizon, training window, series, ...
+result.forecasts  # stock_code, cutoff, date, step, model, forecast
+result.metadata  # model, params (+hash), cutoff, horizon, training window, series, ...
 ```
 
 | Piece | Contract |

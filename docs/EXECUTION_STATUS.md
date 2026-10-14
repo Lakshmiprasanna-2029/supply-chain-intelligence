@@ -174,4 +174,9 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0 (24 files);
   `git diff --check` → 0.
 - **Known issues:** none.
+- **Gate miss found during the independent test phase (fixed):** `ruff format --check .`
+  failed on `docs/forecasting_baselines.md` (Ruff 0.17 also formats Python code blocks in
+  Markdown) because the doc was edited after the last gate run of commit `29706d5`. No
+  production behaviour was affected. Fixed in commit `docs: apply ruff format to
+  forecasting example`; the gate script now aborts the commit when any gate fails.
 - **Next prerequisite:** independent test phase `phase/test-05-forecasting-baselines`.
