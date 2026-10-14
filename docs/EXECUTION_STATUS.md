@@ -14,8 +14,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | 01 | Data Ingestion & Dataset Contracts | PASS | PASS | `phase/01-data-ingestion` | `phase/test-01-data-ingestion` |
 | 02 | Data Quality & Validation Reports | PASS | PASS | `phase/02-data-quality` | `phase/test-02-data-quality` |
 | 03 | Demand Dataset Assembly & Time-Series Contracts | PASS | PASS | `phase/03-demand-dataset` | `phase/test-03-demand-dataset` |
-| 04 | Demand Exploratory Analysis & Diagnostics | PASS | NOT_STARTED | `phase/04-exploratory-analysis` | `phase/test-04-exploratory-analysis` |
-| 05 | Forecasting Baselines | NOT_STARTED | NOT_STARTED | `phase/05-forecasting-baselines` | `phase/test-05-forecasting-baselines` |
+| 04 | Demand Exploratory Analysis & Diagnostics | PASS | PASS | `phase/04-exploratory-analysis` | `phase/test-04-exploratory-analysis` |
+| 05 | Forecasting Baselines | PASS | NOT_STARTED | `phase/05-forecasting-baselines` | `phase/test-05-forecasting-baselines` |
 | 06 | Advanced Forecasting Models & Features | NOT_STARTED | NOT_STARTED | `phase/06-advanced-forecasting` | `phase/test-06-advanced-forecasting` |
 | 07 | Forecast Backtesting & Evaluation | NOT_STARTED | NOT_STARTED | `phase/07-forecast-evaluation` | `phase/test-07-forecast-evaluation` |
 | 08 | Inventory Intelligence & Replenishment Policies | NOT_STARTED | NOT_STARTED | `phase/08-inventory-intelligence` | `phase/test-08-inventory-intelligence` |
@@ -155,4 +155,23 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   rejected with `ConfigurationError` because their bins depend on the origin. Unit
   regressions added. After the fix: 163 passed; ruff/format/mypy/diff-check exit 0;
   real-data `summary.md` byte-identical (md5 `c08c0c3e…`).
-- **Next prerequisite:** re-run independent test phase `phase/test-04-exploratory-analysis`.
+- **Independent test phase:** PASS on `phase/test-04-exploratory-analysis`, commit
+  `5ebffb5`, based on `phase/04-exploratory-analysis` @ `972965d` (fast-forwarded after the
+  fix). `tests/qa/test_phase04_exploratory_analysis.py`: 12 tests. Full suite 175 passed;
+  ruff check/format, `mypy src`, `git diff --check` exit 0. Diff vs implementation:
+  `tests/qa/` only.
+
+## Phase 05 — Forecasting Baselines
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/04-exploratory-analysis` @ `972965d`. Clean tree at start.
+- **Delivered:** `src/supply_chain/forecasting/{base,baselines}.py` (`HistoryMatrix`,
+  `build_history`, `Forecaster` ABC, `run_forecast`, closed-weekday rule; `Naive`,
+  `SeasonalNaive`, `MovingAverage`), `tests/unit/forecasting/`,
+  `tests/integration/forecasting/`, `docs/forecasting_baselines.md`.
+- **Accuracy:** intentionally not reported (temporal evaluation is Phase 07).
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 188 passed;
+  `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0 (24 files);
+  `git diff --check` → 0.
+- **Known issues:** none.
+- **Next prerequisite:** independent test phase `phase/test-05-forecasting-baselines`.
