@@ -46,6 +46,7 @@ def test_dotenv_file_is_read(isolated_env: Path) -> None:
     "overrides",
     [
         {"log_level": "verbose"},
+        {"log_level": 10},
         {"log_format": "xml"},
         {"environment": "production"},
         {"random_seed": -1},

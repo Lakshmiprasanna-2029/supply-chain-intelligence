@@ -57,7 +57,8 @@ class Settings(BaseSettings):
     @classmethod
     def _normalise_log_level(cls, value: object) -> str:
         if not isinstance(value, str):
-            raise TypeError("log_level must be a string")
+            # ValueError (not TypeError) so pydantic reports it as a ValidationError.
+            raise ValueError("log_level must be a string")
         level = value.strip().upper()
         if level not in _VALID_LOG_LEVELS:
             raise ValueError(f"log_level must be one of {', '.join(_VALID_LOG_LEVELS)}")

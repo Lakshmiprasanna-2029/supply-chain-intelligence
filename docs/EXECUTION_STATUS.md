@@ -41,5 +41,13 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   - `mypy src` (strict) → exit 0, 6 source files
   - `git diff --check` → exit 0
 - **Skipped:** CI workflow (deferred to Phase 13 by design); package build (Phase 13).
-- **Known issues:** none.
-- **Next prerequisite:** independent test phase `phase/test-00-foundation`.
+- **Defect found by independent test phase (fixed):** QA test
+  `TestSettingsContract::test_non_string_log_level_rejected` showed
+  `load_settings(log_level=10)` raised a raw `TypeError` instead of `ConfigurationError`
+  (expected: `ConfigurationError` naming `log_level`; actual: `TypeError: log_level must be
+  a string`, because pydantic only wraps `ValueError`/`AssertionError` raised in validators).
+  Fixed on `phase/00-foundation` in commit `fix: report non-string log level as configuration
+  error`; regression case added to `tests/unit/test_settings.py`. After the fix:
+  `python -m pytest -q` → exit 0, 30 passed; ruff check/format, `mypy src`, `git diff --check`
+  → exit 0.
+- **Next prerequisite:** re-run independent test phase `phase/test-00-foundation`.
