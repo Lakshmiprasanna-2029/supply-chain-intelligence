@@ -12,8 +12,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 |---|---|---|---|---|---|
 | 00 | Project Foundation & Engineering Standards | PASS | PASS | `phase/00-foundation` | `phase/test-00-foundation` |
 | 01 | Data Ingestion & Dataset Contracts | PASS | PASS | `phase/01-data-ingestion` | `phase/test-01-data-ingestion` |
-| 02 | Data Quality & Validation Reports | PASS | NOT_STARTED | `phase/02-data-quality` | `phase/test-02-data-quality` |
-| 03 | Demand Dataset Assembly & Time-Series Contracts | NOT_STARTED | NOT_STARTED | `phase/03-demand-dataset` | `phase/test-03-demand-dataset` |
+| 02 | Data Quality & Validation Reports | PASS | PASS | `phase/02-data-quality` | `phase/test-02-data-quality` |
+| 03 | Demand Dataset Assembly & Time-Series Contracts | PASS | NOT_STARTED | `phase/03-demand-dataset` | `phase/test-03-demand-dataset` |
 | 04 | Demand Exploratory Analysis & Diagnostics | NOT_STARTED | NOT_STARTED | `phase/04-exploratory-analysis` | `phase/test-04-exploratory-analysis` |
 | 05 | Forecasting Baselines | NOT_STARTED | NOT_STARTED | `phase/05-forecasting-baselines` | `phase/test-05-forecasting-baselines` |
 | 06 | Advanced Forecasting Models & Features | NOT_STARTED | NOT_STARTED | `phase/06-advanced-forecasting` | `phase/test-06-advanced-forecasting` |
@@ -107,4 +107,23 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   contains `|quantity|` (expected 5 cells per row, actual 7). Fixed in commit
   `fix: escape pipes in markdown quality report cells` (cells escape `|` and newlines);
   unit regression added. After the fix: 106 passed; ruff/format/mypy/diff-check exit 0.
-- **Next prerequisite:** re-run independent test phase `phase/test-02-data-quality`.
+- **Independent test phase:** PASS on `phase/test-02-data-quality`, commit `abbae2c`,
+  based on `phase/02-data-quality` @ `ea066db` (fast-forwarded after the fix).
+  `tests/qa/test_phase02_data_quality.py`: 16 tests. Full suite 122 passed; ruff
+  check/format, `mypy src`, `git diff --check` exit 0. Diff vs implementation: `tests/qa/` only.
+
+## Phase 03 — Demand Dataset Assembly & Time-Series Contracts
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/02-data-quality` @ `ea066db`. Clean tree at start.
+- **Delivered:** `src/supply_chain/datasets/{demand,cli}.py` (`DemandConfig`,
+  `build_demand_dataset`, calendar, product dimension, invariants, metadata, parquet
+  persistence), `tests/unit/datasets/` (hand-worked example, truncation leakage test,
+  reproducibility, invariants), `tests/integration/datasets/`, `docs/demand_dataset.md`.
+- **Real-data build (measured):** 4,706 series, 2,918,787 rows, 1,003,207 of 1,044,848
+  lines used, 81.85 % zero-demand series-days (see `docs/demand_dataset.md`).
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 140 passed;
+  `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0 (17 files);
+  `git diff --check` → 0.
+- **Known issues:** none. Synthetic operational inputs intentionally absent (Phase 08).
+- **Next prerequisite:** independent test phase `phase/test-03-demand-dataset`.
