@@ -3,9 +3,21 @@
 A typed Python project for demand forecasting, inventory intelligence and constrained
 replenishment optimization, built phase by phase with tests and documented assumptions.
 
-> **Status:** Phase 00 (foundation) only. Data ingestion, forecasting, inventory,
-> optimization, simulation, API and dashboard are **not implemented yet**. See
-> [docs/EXECUTION_STATUS.md](docs/EXECUTION_STATUS.md).
+> **Status:** Phases 00–01 (foundation, validated data ingestion). Data quality,
+> forecasting, inventory, optimization, simulation, API and dashboard are **not
+> implemented yet**. See [docs/EXECUTION_STATUS.md](docs/EXECUTION_STATUS.md).
+
+## Data
+
+Source data is [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii)
+(CC BY 4.0), used instead of M5 — see [docs/DECISIONS.md](docs/DECISIONS.md) (D-003).
+Download it manually, place `online_retail_II.xlsx` in `data/raw/online_retail_ii/`, then:
+
+```bash
+python -m supply_chain.data.cli data/raw/online_retail_ii/online_retail_II.xlsx --cache-dir data/interim
+```
+
+Details and the full column contract: [docs/data_contracts.md](docs/data_contracts.md).
 
 ## Requirements
 
@@ -40,7 +52,10 @@ src/supply_chain/
   config/settings.py   typed settings (pydantic-settings)
   core/exceptions.py   exception hierarchy
   core/logging.py      idempotent package logging
+  data/                Online Retail II ingestion contracts, parquet cache, CLI
 tests/unit/            unit tests
+tests/integration/     file-based tests on handcrafted fixtures
+tests/qa/              independent test-phase suites (on phase/test-* branches)
 docs/                  architecture, decisions and execution status
 ```
 

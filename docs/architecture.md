@@ -11,13 +11,16 @@
   are kept apart and labelled.
 - **Deterministic tests** with small handcrafted fixtures; no network, no full datasets.
 
-## Current modules (Phase 00)
+## Current modules
 
-| Module | Responsibility |
-|---|---|
-| `supply_chain.config.settings` | `Settings` (pydantic-settings, `SCI_` env prefix, `.env` support, frozen) and `load_settings()` which maps validation errors to `ConfigurationError` without echoing values. |
-| `supply_chain.core.exceptions` | `SupplyChainError` base and `ConfigurationError`. |
-| `supply_chain.core.logging` | `configure_logging()` installs exactly one handler on the `supply_chain` logger (text or JSON), leaving root/third-party loggers alone; `get_logger()` namespaces loggers. |
+| Module | Phase | Responsibility |
+|---|---|---|
+| `supply_chain.config.settings` | 00 | `Settings` (pydantic-settings, `SCI_` env prefix, `.env` support, frozen) and `load_settings()` which maps validation errors to `ConfigurationError` without echoing values. |
+| `supply_chain.core.exceptions` | 00/01 | `SupplyChainError` base; `ConfigurationError`; `DataError` → `DataFileError`, `DataContractError`. |
+| `supply_chain.data.contracts` | 01 | Source→canonical column map, invoice pattern, contract version. |
+| `supply_chain.data.ingestion` | 01 | `read_source_parts` (I/O), `ingest_parts` (pure validation/canonicalisation), `load_transactions` (+ parquet cache), `IngestionSummary`. |
+| `supply_chain.data.cli` | 01 | `python -m supply_chain.data.cli <file>` prints the ingestion summary. |
+| `supply_chain.core.logging` | 00 | `configure_logging()` installs exactly one handler on the `supply_chain` logger (text or JSON), leaving root/third-party loggers alone; `get_logger()` namespaces loggers. |
 
 ## Planned flow (later phases, not yet implemented)
 

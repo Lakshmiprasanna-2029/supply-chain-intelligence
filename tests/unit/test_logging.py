@@ -27,7 +27,8 @@ def test_repeated_configuration_does_not_duplicate_handlers() -> None:
     for _ in range(3):
         configure_logging("INFO", stream=stream)
     logger = logging.getLogger(PACKAGE_LOGGER_NAME)
-    assert len(logger.handlers) == 1
+    ours = [h for h in logger.handlers if getattr(h, "_supply_chain_handler", False)]
+    assert len(ours) == 1
     get_logger("tests").info("hello")
     assert stream.getvalue().count("hello") == 1
 

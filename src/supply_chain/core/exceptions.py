@@ -13,3 +13,15 @@ class SupplyChainError(Exception):
 
 class ConfigurationError(SupplyChainError):
     """Settings or configuration are missing or invalid."""
+
+
+class DataError(SupplyChainError):
+    """Base class for problems with input data."""
+
+
+class DataFileError(DataError):
+    """A data file is missing, unreadable or in an unsupported format."""
+
+
+class DataContractError(DataError):
+    """Data was readable but violates its documented contract (columns, types, keys)."""

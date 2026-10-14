@@ -10,8 +10,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 
 | Phase | Title | Impl status | Test-only status | Impl branch | Test branch |
 |---|---|---|---|---|---|
-| 00 | Project Foundation & Engineering Standards | PASS | NOT_STARTED | `phase/00-foundation` | `phase/test-00-foundation` |
-| 01 | Data Ingestion & Dataset Contracts | NOT_STARTED | NOT_STARTED | `phase/01-data-ingestion` | `phase/test-01-data-ingestion` |
+| 00 | Project Foundation & Engineering Standards | PASS | PASS | `phase/00-foundation` | `phase/test-00-foundation` |
+| 01 | Data Ingestion & Dataset Contracts | PASS | NOT_STARTED | `phase/01-data-ingestion` | `phase/test-01-data-ingestion` |
 | 02 | Data Quality & Validation Reports | NOT_STARTED | NOT_STARTED | `phase/02-data-quality` | `phase/test-02-data-quality` |
 | 03 | Demand Dataset Assembly & Time-Series Contracts | NOT_STARTED | NOT_STARTED | `phase/03-demand-dataset` | `phase/test-03-demand-dataset` |
 | 04 | Demand Exploratory Analysis & Diagnostics | NOT_STARTED | NOT_STARTED | `phase/04-exploratory-analysis` | `phase/test-04-exploratory-analysis` |
@@ -50,4 +50,25 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   error`; regression case added to `tests/unit/test_settings.py`. After the fix:
   `python -m pytest -q` → exit 0, 30 passed; ruff check/format, `mypy src`, `git diff --check`
   → exit 0.
-- **Next prerequisite:** re-run independent test phase `phase/test-00-foundation`.
+- **Independent test phase:** PASS on `phase/test-00-foundation`, commit `1738fab`
+  (`test: verify phase 00 foundation`), created from `phase/00-foundation` @ `bd77ea9`
+  (the test branch had no commits before the fix and was fast-forwarded to it).
+  `tests/qa/test_phase00_foundation.py`: 19 tests. Full suite 49 passed; ruff check/format,
+  `mypy src`, `git diff --check` exit 0. Diff vs implementation: `tests/qa/` only.
+
+## Phase 01 — Data Ingestion & Dataset Contracts
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/00-foundation` @ `bd77ea9`. Clean tree at start.
+- **Dataset:** UCI Online Retail II (D-003); real file verified by SHA-256
+  `bcbe73b3…2df2e980` and ingested end-to-end (1,044,848 rows; 22,523 overlap rows dropped).
+- **Delivered:** `src/supply_chain/data/{contracts,ingestion,cli}.py`, data exceptions in
+  `core/exceptions.py`, runtime deps (pandas, numpy, openpyxl, pyarrow) and `pandas-stubs`
+  in `pyproject.toml`, handcrafted fixture `tests/fixtures/online_retail_ii/sample.csv`,
+  `tests/unit/data/`, `tests/integration/data/`, `docs/data_contracts.md`, `data/README.md`,
+  README data setup, autouse logger-restoring fixture in `tests/conftest.py`.
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 69 passed (98% line
+  coverage of `supply_chain`); `ruff check .` → 0; `ruff format --check .` → 0;
+  `mypy src` → 0 (10 files); `git diff --check` → 0.
+- **Known issues:** none blocking. Excel parsing takes ~40 s; the parquet cache mitigates.
+- **Next prerequisite:** independent test phase `phase/test-01-data-ingestion`.
