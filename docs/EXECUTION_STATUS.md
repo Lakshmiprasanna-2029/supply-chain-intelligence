@@ -16,8 +16,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | 03 | Demand Dataset Assembly & Time-Series Contracts | PASS | PASS | `phase/03-demand-dataset` | `phase/test-03-demand-dataset` |
 | 04 | Demand Exploratory Analysis & Diagnostics | PASS | PASS | `phase/04-exploratory-analysis` | `phase/test-04-exploratory-analysis` |
 | 05 | Forecasting Baselines | PASS | PASS | `phase/05-forecasting-baselines` | `phase/test-05-forecasting-baselines` |
-| 06 | Advanced Forecasting Models & Features | PASS | NOT_STARTED | `phase/06-advanced-forecasting` | `phase/test-06-advanced-forecasting` |
-| 07 | Forecast Backtesting & Evaluation | NOT_STARTED | NOT_STARTED | `phase/07-forecast-evaluation` | `phase/test-07-forecast-evaluation` |
+| 06 | Advanced Forecasting Models & Features | PASS | PASS | `phase/06-advanced-forecasting` | `phase/test-06-advanced-forecasting` |
+| 07 | Forecast Backtesting & Evaluation | PASS | NOT_STARTED | `phase/07-forecast-evaluation` | `phase/test-07-forecast-evaluation` |
 | 08 | Inventory Intelligence & Replenishment Policies | NOT_STARTED | NOT_STARTED | `phase/08-inventory-intelligence` | `phase/test-08-inventory-intelligence` |
 | 09 | Constrained Replenishment Optimization | NOT_STARTED | NOT_STARTED | `phase/09-optimization-engine` | `phase/test-09-optimization-engine` |
 | 10 | Scenario Simulation & Sensitivity Analysis | NOT_STARTED | NOT_STARTED | `phase/10-scenario-simulation` | `phase/test-10-scenario-simulation` |
@@ -211,4 +211,26 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   `fix: break features/forecasting import cycle` (gbm symbols loaded lazily via module
   `__getattr__`); regression `tests/unit/test_import_order.py` checks four import orders in
   fresh interpreters. After the fix: 218 passed; ruff/format/mypy/diff-check exit 0.
-- **Next prerequisite:** re-run independent test phase `phase/test-06-advanced-forecasting`.
+- **Independent test phase:** PASS on `phase/test-06-advanced-forecasting`, based on
+  `93dc638` (fast-forwarded after the fix). Commit `ab38dea` added
+  `tests/qa/test_phase06_advanced_forecasting.py` but was made while 1 QA test failed (a
+  masked exit code in my gate pipeline): `test_horizon_one` expected training with only
+  ~40 rows, below the documented 100-row minimum — a test-design error, not a production
+  defect. Corrected in test-only commit `1bfcb67` (daily origins; plus a test of the
+  documented fallback). Final: 233 passed; ruff check/format, `mypy src`,
+  `git diff --check` exit 0. Commits are now made through a helper that aborts when any
+  gate fails.
+
+## Phase 07 — Forecast Backtesting & Evaluation
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/06-advanced-forecasting` @ `93dc638`. Clean tree at start.
+- **Delivered:** `src/supply_chain/evaluation/{metrics,backtest,report,cli}.py`,
+  `tests/unit/evaluation/`, `tests/integration/evaluation/`, `docs/forecast_evaluation.md`.
+- **Measured real-data backtest:** 200 series × 6 origins × 28 days per model. Product level:
+  moving average best (WAPE 0.998, MAE ratio 0.830 vs seasonal-naive), gradient boosting
+  0.844; total level: gradient boosting best (WAPE 0.336). Byte-identical on re-run.
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 243 passed;
+  `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0; `git diff --check` → 0.
+- **Known issues:** none.
+- **Next prerequisite:** independent test phase `phase/test-07-forecast-evaluation`.

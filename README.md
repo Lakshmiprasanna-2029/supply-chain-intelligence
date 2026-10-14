@@ -5,7 +5,7 @@ replenishment optimization, built phase by phase with tests and documented assum
 
 > **Status:** Phases 00–05 (foundation, validated ingestion, data quality reports,
 > canonical daily demand dataset, exploratory diagnostics, baseline and gradient-boosting
-> forecasters). Evaluation, inventory, optimization, simulation, API and dashboard are **not
+> forecasters, rolling-origin evaluation). Inventory, inventory, optimization, simulation, API and dashboard are **not
 > implemented yet**. See [docs/EXECUTION_STATUS.md](docs/EXECUTION_STATUS.md).
 
 ## Data
@@ -59,6 +59,7 @@ src/supply_chain/
   analysis/            descriptive demand diagnostics (intermittency, trend, calendar)
   features/            leakage-safe origin features for direct multi-horizon models
   forecasting/         forecaster interface, leakage-safe history, baselines, gradient boosting
+  evaluation/          metrics (MAE/RMSE/WAPE/MASE), rolling-origin backtests, reports
 tests/unit/            unit tests
 tests/integration/     file-based tests on handcrafted fixtures
 tests/qa/              independent test-phase suites (on phase/test-* branches)

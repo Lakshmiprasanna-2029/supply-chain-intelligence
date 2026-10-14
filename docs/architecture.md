@@ -25,6 +25,7 @@
 | `supply_chain.forecasting` | 05 | `build_history` (sole panel reader, rows ≤ cutoff), `Forecaster` ABC, `run_forecast` (validation, clipping, closed-weekday rule, metadata), baselines `Naive`, `SeasonalNaive`, `MovingAverage`. |
 | `supply_chain.features` | 06 | Origin features from cumulative sums (rows ≤ origin + target calendar), `training_examples` with all targets ≤ cutoff. |
 | `supply_chain.forecasting.gbm` | 06 | `GradientBoostingForecaster`: global Poisson HGB, train-only temporal tuning, sparse-series fallback, run info. |
+| `supply_chain.evaluation` | 07 | Metrics with explicit undefined cases, rolling-origin `run_backtest` with row-identity check across models, product/total/step/cutoff summaries, baseline comparison, JSON/Markdown report, leakage-safe CLI (top-N ranked up to the first cutoff). |
 | `supply_chain.data.cli` | 01 | `python -m supply_chain.data.cli <file>` prints the ingestion summary. |
 | `supply_chain.core.logging` | 00 | `configure_logging()` installs exactly one handler on the `supply_chain` logger (text or JSON), leaving root/third-party loggers alone; `get_logger()` namespaces loggers. |
 
