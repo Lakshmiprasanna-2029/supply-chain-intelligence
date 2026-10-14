@@ -146,4 +146,13 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0 (21 files);
   `git diff --check` → 0.
 - **Known issues:** none.
-- **Next prerequisite:** independent test phase `phase/test-04-exploratory-analysis`.
+- **Defect found by independent test phase (fixed):** QA test
+  `TestTrend::test_monthly_frequency` showed `trend_summary(freq="MS")` raised
+  `ValueError: for Period, please use 'M' instead of 'MS'` (period start was derived via
+  `to_period(freq)`). Expected: monthly totals [31, 56, 93]. Fixed in commit
+  `fix: support start-anchored frequencies in trend summary` — nominal period bounds now
+  come from an extended calendar binned identically; fixed multi-day spans (`7D`) are
+  rejected with `ConfigurationError` because their bins depend on the origin. Unit
+  regressions added. After the fix: 163 passed; ruff/format/mypy/diff-check exit 0;
+  real-data `summary.md` byte-identical (md5 `c08c0c3e…`).
+- **Next prerequisite:** re-run independent test phase `phase/test-04-exploratory-analysis`.

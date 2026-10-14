@@ -20,7 +20,7 @@ orders arrived in this sample; it does not show that the weekday causes demand.
 | `series_summary(demand)` | one row per series | `trading_days` (shop open), `sale_days`, `total_units`, `mean_units_per_trading_day`, `zero_share` = 1 − sale_days/trading_days, `adi` = trading_days/sale_days (∞ if no sales), `cv2` = var₀/mean² of non-zero daily units, `pattern`, first/last sale date, median observed price |
 | `classify_pattern(adi, cv2)` | `DemandPattern` | Syntetos–Boylan–Croston cut-offs ADI 1.32, CV² 0.49 → smooth / erratic / intermittent / lumpy; non-finite inputs → `no_demand` |
 | `pattern_counts(summary)` | dict | series per pattern, zero-filled |
-| `trend_summary(demand, freq="W-SUN")` | `TrendSummary` | total units per period with completeness flag, OLS slope and mean over complete periods, YoY growth for complete calendar months |
+| `trend_summary(demand, freq="W-SUN")` | `TrendSummary` | calendar frequencies only (`D`, `W-xxx`, `MS`/`ME`, `QS`, ...; fixed multi-day spans such as `7D` raise `ConfigurationError`); total units per period with nominal start/end and completeness flag, OLS slope and mean over complete periods, YoY growth for complete calendar months |
 | `calendar_profile(demand)` | dict of frames | units, distinct trading days, units per trading day and share by weekday and by month (trading days only) |
 | `price_change_summary(demand)` | per series | days with observed price, changes between consecutive observations (relative tolerance 1e-9), change share, median absolute relative change |
 | `hierarchy_totals(demand)` | `HierarchyTotals` | total → product and daily totals; `reconciled` is true when all levels sum to the same total |

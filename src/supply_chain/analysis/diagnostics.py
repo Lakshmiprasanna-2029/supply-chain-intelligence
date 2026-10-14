@@ -18,8 +18,10 @@ from typing import Final
 
 import numpy as np
 import pandas as pd
+from pandas.tseries.frequencies import to_offset
+from pandas.tseries.offsets import Day, Tick
 
-from supply_chain.core.exceptions import DataContractError
+from supply_chain.core.exceptions import ConfigurationError, DataContractError
 
 #: Syntetos-Boylan-Croston cut-offs (Syntetos, Boylan & Croston, 2005).
 ADI_CUTOFF: Final = 1.32
@@ -131,6 +133,11 @@ def trend_summary(demand: pd.DataFrame, freq: str = "W-SUN") -> TrendSummary:
     earlier (``units / units_prev_year - 1``; NaN when the earlier month had zero units).
     """
     _require(demand)
+    offset = to_offset(freq)
+    if isinstance(offset, Tick | Day) and not (isinstance(offset, Day) and offset.n == 1):
+        raise ConfigurationError(
+            f"trend_summary needs a calendar frequency such as 'W-SUN' or 'MS', got {freq!r}"
+        )
     empty_periods = pd.DataFrame(columns=["period_start", "period_end", "units", "is_complete"])
     empty_yoy = pd.DataFrame(columns=["year", "month", "units", "units_prev_year", "growth"])
     if demand.empty:
@@ -141,9 +148,14 @@ def trend_summary(demand: pd.DataFrame, freq: str = "W-SUN") -> TrendSummary:
     daily = daily.reindex(pd.date_range(first, last, freq="D"), fill_value=0)
     grouped = daily.resample(freq)
     periods = pd.DataFrame({"units": grouped.sum(), "days": grouped.size()})
-    period_index = pd.DatetimeIndex(periods.index)
-    periods["period_end"] = period_index
-    periods["period_start"] = [p.start_time.normalize() for p in period_index.to_period(freq)]
+    # Nominal period boundaries come from an extended calendar binned the same way, which
+    # works for start- and end-anchored aliases alike ("W-SUN", "MS", "ME", "QS", ...).
+    margin = pd.Timedelta(days=400)
+    extended = pd.date_range(first - margin, last + margin, freq="D")
+    bounds = pd.Series(extended, index=extended).resample(freq).agg(["min", "max"])
+    bounds = bounds.reindex(periods.index)
+    periods["period_start"] = bounds["min"]
+    periods["period_end"] = bounds["max"]
     period_days = (periods["period_end"] - periods["period_start"]).dt.days + 1
     periods["is_complete"] = periods["days"] == period_days
     periods = periods.reset_index(drop=True)[["period_start", "period_end", "units", "is_complete"]]

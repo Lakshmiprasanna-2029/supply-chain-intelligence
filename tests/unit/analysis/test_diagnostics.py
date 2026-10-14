@@ -178,3 +178,39 @@ def test_exploratory_summary_and_markdown() -> None:
     text = summary_markdown(summary)
     assert text.startswith("# Exploratory demand summary")
     assert "not causal" in text
+
+
+@pytest.mark.parametrize(("freq", "expected"), [("MS", [31, 56, 93]), ("ME", [31, 56, 93])])
+def test_trend_accepts_start_and_end_anchored_months(freq: str, expected: list[int]) -> None:
+    days = pd.date_range("2011-01-01", "2011-03-31", freq="D")
+    panel = pd.DataFrame(
+        {
+            "stock_code": "A",
+            "date": days,
+            "units": days.month,
+            "price_observed": 1.0,
+            "is_trading_day": True,
+        }
+    )
+    trend = trend_summary(panel, freq=freq)
+    assert trend.periods["units"].tolist() == expected
+    assert trend.periods["is_complete"].all()
+    assert trend.periods["period_start"].iloc[1] == pd.Timestamp("2011-02-01")
+    assert trend.periods["period_end"].iloc[1] == pd.Timestamp("2011-02-28")
+
+
+def test_trend_rejects_fixed_multi_day_frequency() -> None:
+    from supply_chain.core.exceptions import ConfigurationError
+
+    panel = pd.DataFrame(
+        {
+            "stock_code": ["A"],
+            "date": [pd.Timestamp("2011-01-03")],
+            "units": [1],
+            "price_observed": [1.0],
+            "is_trading_day": [True],
+        }
+    )
+    with pytest.raises(ConfigurationError, match="calendar frequency"):
+        trend_summary(panel, freq="7D")
+    assert trend_summary(panel, freq="D").complete_periods == 1
