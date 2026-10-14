@@ -203,4 +203,12 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 - **Quality gates (observed):** `python -m pytest -q` → exit 0, 214 passed;
   `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0; `git diff --check` → 0.
 - **Known issues:** none.
-- **Next prerequisite:** independent test phase `phase/test-06-advanced-forecasting`.
+- **Defect found by independent test phase (fixed):** importing `supply_chain.features`
+  before `supply_chain.forecasting` raised `ImportError: cannot import name
+  'CATEGORICAL_FEATURES' from partially initialized module` (cycle features.origin →
+  forecasting/__init__ → gbm → features.origin). Expected: any import order works.
+  Implementation tests masked it by importing `forecasting` first. Fixed in commit
+  `fix: break features/forecasting import cycle` (gbm symbols loaded lazily via module
+  `__getattr__`); regression `tests/unit/test_import_order.py` checks four import orders in
+  fresh interpreters. After the fix: 218 passed; ruff/format/mypy/diff-check exit 0.
+- **Next prerequisite:** re-run independent test phase `phase/test-06-advanced-forecasting`.
