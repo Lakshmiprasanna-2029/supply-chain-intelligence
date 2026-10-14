@@ -53,9 +53,10 @@ and listed in the summary (`parts[].ignored_columns`).
 2. Every part has all eight source columns and at least one row.
 3. Per-column type/null rules in the table above. All violations across all parts are
    reported together, with counts and up to five data-row numbers — never values.
-4. **Part overlap.** Parts are ordered by first timestamp. If consecutive parts overlap in
-   time, the overlapping rows must be identical as a multiset; the later part's copy is
-   dropped. Otherwise ingestion fails rather than guessing. (Real file: the two sheets
+4. **Part overlap.** Parts are ordered by first timestamp. Each part is compared with all
+   rows kept from earlier parts over the *intersection* of their time ranges; rows there
+   must be identical as a multiset, and the later part's copy is dropped. Otherwise
+   ingestion fails rather than guessing. (Real file: the two sheets
    both contain 2010-12-01…2010-12-09 — 22,523 identical lines, dropped once.)
 5. **Invoice header consistency (join identifiers).** Every invoice has exactly one
    `customer_id` (or consistently none) and one `country`.

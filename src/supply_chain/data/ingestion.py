@@ -245,29 +245,34 @@ def _sorted_values(frame: pd.DataFrame) -> pd.DataFrame:
 def _drop_overlaps(
     ordered: list[tuple[str, pd.DataFrame]],
 ) -> tuple[list[tuple[str, pd.DataFrame]], int]:
-    """Remove rows a later part repeats from the period covered by the previous part.
+    """Remove rows a later part repeats from periods already covered by earlier parts.
 
-    Parts are ordered by first timestamp. If two consecutive parts overlap in time, the
-    overlapping rows must be identical as a multiset; the later part's copy is dropped.
-    Any difference is a contract violation because there is no safe way to choose.
+    Parts are ordered by first timestamp. Each part is compared with everything kept so
+    far over the *intersection* of their time ranges; rows there must be identical as a
+    multiset, and the later part's copy is dropped. Any difference is a contract
+    violation because there is no safe way to choose.
     """
-    result = [ordered[0]]
+    first_name, first = ordered[0]
+    result = [(first_name, first)]
+    seen = first
     dropped = 0
     for name, frame in ordered[1:]:
-        prev_name, prev = result[-1]
-        start, end = frame["invoice_ts"].min(), prev["invoice_ts"].max()
+        start = frame["invoice_ts"].min()
+        end = min(frame["invoice_ts"].max(), seen["invoice_ts"].max())
         if start <= end:
-            prev_window = prev[prev["invoice_ts"] >= start]
+            seen_window = seen[seen["invoice_ts"].between(start, end)]
             this_window = frame[frame["invoice_ts"] <= end]
-            if not _sorted_values(prev_window).equals(_sorted_values(this_window)):
+            if not _sorted_values(seen_window).equals(_sorted_values(this_window)):
+                earlier = ", ".join(f"'{n}'" for n, _ in result)
                 raise DataContractError(
-                    f"Parts '{prev_name}' and '{name}' overlap in time ({start} to {end}) but "
-                    f"contain different rows ({len(prev_window)} vs {len(this_window)}); "
+                    f"Part '{name}' overlaps earlier part(s) {earlier} in time ({start} to {end}) "
+                    f"but contains different rows ({len(this_window)} vs {len(seen_window)}); "
                     "refusing to guess which copy is authoritative"
                 )
             frame = frame[frame["invoice_ts"] > end]
             dropped += len(this_window)
         result.append((name, frame))
+        seen = pd.concat([seen, frame], ignore_index=True)
     return result, dropped
 
 

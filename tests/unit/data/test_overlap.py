@@ -35,8 +35,26 @@ def test_identical_overlap_is_dropped_from_later_part() -> None:
 def test_conflicting_overlap_raises() -> None:
     early = pd.DataFrame([_row("1", "2010-01-01"), _row("2", "2010-01-05")])
     late = pd.DataFrame([_row("2", "2010-01-05", qty=99), _row("4", "2010-01-09")])
-    with pytest.raises(DataContractError, match="overlap in time"):
+    with pytest.raises(DataContractError, match="overlaps earlier part"):
         ingest_parts({"early": early, "late": late}, source_name="f")
+
+
+def test_part_contained_in_earlier_part() -> None:
+    outer = pd.DataFrame(
+        [_row("1", "2010-01-01"), _row("2", "2010-01-02"), _row("3", "2010-01-09")]
+    )
+    inner = pd.DataFrame([_row("2", "2010-01-02")])
+    result = ingest_parts({"outer": outer, "inner": inner}, source_name="f")
+    assert result.summary.rows == 3
+    assert result.summary.parts[1].rows_kept == 0
+
+
+def test_overlap_checked_against_all_earlier_parts() -> None:
+    a = pd.DataFrame([_row("1", "2010-01-01"), _row("5", "2010-01-20")])
+    b = pd.DataFrame([_row("1", "2010-01-01")])
+    c = pd.DataFrame([_row("6", "2010-01-10")])
+    with pytest.raises(DataContractError, match="overlaps earlier part"):
+        ingest_parts({"a": a, "b": b, "c": c}, source_name="f")
 
 
 def test_adjacent_parts_without_overlap_keep_everything() -> None:

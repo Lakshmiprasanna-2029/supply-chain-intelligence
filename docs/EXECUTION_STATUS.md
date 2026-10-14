@@ -71,4 +71,14 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   coverage of `supply_chain`); `ruff check .` → 0; `ruff format --check .` → 0;
   `mypy src` → 0 (10 files); `git diff --check` → 0.
 - **Known issues:** none blocking. Excel parsing takes ~40 s; the parquet cache mitigates.
-- **Next prerequisite:** independent test phase `phase/test-01-data-ingestion`.
+- **Defect found by independent test phase (fixed):** QA test
+  `TestOverlapPolicy::test_later_part_fully_inside_earlier_part` showed that a part lying
+  entirely inside an earlier part's time range was rejected. Expected: rows compared over
+  the intersection of the two ranges and the inner copy dropped. Actual:
+  `DataContractError ... contain different rows (2 vs 1)` because the window used the
+  earlier part's end instead of the intersection end (and only the immediately preceding
+  part was checked). Fixed in commit `fix: compare overlapping parts over their time
+  intersection`; unit regressions added in `tests/unit/data/test_overlap.py`. After the
+  fix: 71 passed; ruff/format/mypy/diff-check exit 0; real file re-ingested without cache
+  with identical results (1,044,848 rows, 22,523 overlap rows dropped).
+- **Next prerequisite:** re-run independent test phase `phase/test-01-data-ingestion`.
