@@ -19,6 +19,7 @@
 | `supply_chain.core.exceptions` | 00/01 | `SupplyChainError` base; `ConfigurationError`; `DataError` → `DataFileError`, `DataContractError`. |
 | `supply_chain.data.contracts` | 01 | Source→canonical column map, invoice pattern, contract version. |
 | `supply_chain.data.ingestion` | 01 | `read_source_parts` (I/O), `ingest_parts` (pure validation/canonicalisation), `load_transactions` (+ parquet cache), `IngestionSummary`. |
+| `supply_chain.quality` | 02 | 22 severity-graded rules (`checks.py`), `QualityReport` with deterministic JSON/Markdown (`report.py`), CLI with exit code 1 on blocking errors. |
 | `supply_chain.data.cli` | 01 | `python -m supply_chain.data.cli <file>` prints the ingestion summary. |
 | `supply_chain.core.logging` | 00 | `configure_logging()` installs exactly one handler on the `supply_chain` logger (text or JSON), leaving root/third-party loggers alone; `get_logger()` namespaces loggers. |
 

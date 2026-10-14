@@ -11,8 +11,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | Phase | Title | Impl status | Test-only status | Impl branch | Test branch |
 |---|---|---|---|---|---|
 | 00 | Project Foundation & Engineering Standards | PASS | PASS | `phase/00-foundation` | `phase/test-00-foundation` |
-| 01 | Data Ingestion & Dataset Contracts | PASS | NOT_STARTED | `phase/01-data-ingestion` | `phase/test-01-data-ingestion` |
-| 02 | Data Quality & Validation Reports | NOT_STARTED | NOT_STARTED | `phase/02-data-quality` | `phase/test-02-data-quality` |
+| 01 | Data Ingestion & Dataset Contracts | PASS | PASS | `phase/01-data-ingestion` | `phase/test-01-data-ingestion` |
+| 02 | Data Quality & Validation Reports | PASS | NOT_STARTED | `phase/02-data-quality` | `phase/test-02-data-quality` |
 | 03 | Demand Dataset Assembly & Time-Series Contracts | NOT_STARTED | NOT_STARTED | `phase/03-demand-dataset` | `phase/test-03-demand-dataset` |
 | 04 | Demand Exploratory Analysis & Diagnostics | NOT_STARTED | NOT_STARTED | `phase/04-exploratory-analysis` | `phase/test-04-exploratory-analysis` |
 | 05 | Forecasting Baselines | NOT_STARTED | NOT_STARTED | `phase/05-forecasting-baselines` | `phase/test-05-forecasting-baselines` |
@@ -81,4 +81,24 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   intersection`; unit regressions added in `tests/unit/data/test_overlap.py`. After the
   fix: 71 passed; ruff/format/mypy/diff-check exit 0; real file re-ingested without cache
   with identical results (1,044,848 rows, 22,523 overlap rows dropped).
-- **Next prerequisite:** re-run independent test phase `phase/test-01-data-ingestion`.
+- **Independent test phase:** PASS on `phase/test-01-data-ingestion`, commit `59c604f`,
+  based on `phase/01-data-ingestion` @ `e775cd3` (fast-forwarded after the fix; no test
+  commits existed before). `tests/qa/test_phase01_data_ingestion.py`: 22 tests. Full suite
+  93 passed; ruff check/format, `mypy src`, `git diff --check` exit 0. Diff vs
+  implementation: `tests/qa/` only.
+
+## Phase 02 — Data Quality & Validation Reports
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/01-data-ingestion` @ `e775cd3`. Clean tree at start.
+- **Delivered:** `src/supply_chain/quality/{report,checks,cli}.py` (22 rules: 5 error,
+  12 warning, 5 info; `QualityReport` JSON/Markdown), `PRODUCT_STOCK_CODE_PATTERN` and
+  source-period constants in `data/contracts.py`, `tests/unit/quality/`,
+  `tests/integration/quality/`, `docs/data_quality.md`.
+- **Real-data run (measured):** no blocking errors; 10 warning and 5 info rules fail —
+  figures in `docs/data_quality.md`.
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 105 passed;
+  `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0 (14 files);
+  `git diff --check` → 0.
+- **Known issues:** none.
+- **Next prerequisite:** independent test phase `phase/test-02-data-quality`.

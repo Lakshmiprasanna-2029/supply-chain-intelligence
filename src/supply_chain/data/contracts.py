@@ -48,3 +48,12 @@ NON_NULL_COLUMNS: Final = (
 INVOICE_PATTERN: Final = re.compile(r"^[A-Z]?\d+$")
 
 SUPPORTED_SUFFIXES: Final = (".xlsx", ".csv")
+
+#: Merchandise stock codes are five digits plus an optional letter suffix (e.g. ``85123A``).
+#: Everything else (``POST``, ``M``, ``BANK CHARGES``, ``AMAZONFEE``, ``DCGS0058``,
+#: ``gift_0001_20``, ``TEST001`` ...) is a fee, adjustment, voucher or test line.
+PRODUCT_STOCK_CODE_PATTERN: Final = re.compile(r"^\d{5}[A-Za-z]*$")
+
+#: Period documented by the source (inclusive start, exclusive end).
+SOURCE_PERIOD_START: Final = "2009-12-01"
+SOURCE_PERIOD_END_EXCLUSIVE: Final = "2011-12-10"
