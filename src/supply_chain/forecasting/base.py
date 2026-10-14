@@ -40,7 +40,8 @@ class HistoryMatrix:
 
     ``values[t, s]`` is units of series ``s`` on ``dates[t]``; NaN before the series
     starts or where an observation is missing. ``trading[t]`` is True when the shop traded
-    on ``dates[t]``.
+    on ``dates[t]``. ``prices[t, s]`` is the last observed unit price up to ``dates[t]``
+    (NaN when unknown or when the panel carries no price column).
     """
 
     dates: pd.DatetimeIndex
@@ -48,6 +49,7 @@ class HistoryMatrix:
     values: FloatMatrix = field(repr=False)
     trading: BoolArray = field(repr=False)
     cutoff: pd.Timestamp
+    prices: FloatMatrix | None = field(default=None, repr=False)
 
     @property
     def n_obs(self) -> npt.NDArray[np.int64]:
@@ -79,12 +81,22 @@ def build_history(demand: pd.DataFrame, cutoff: date | pd.Timestamp) -> HistoryM
     wide = past.pivot(index="date", columns="stock_code", values="units").reindex(dates)
     wide = wide.reindex(sorted(wide.columns), axis=1)
     trading_by_day = past.groupby("date")["is_trading_day"].any().reindex(dates, fill_value=False)
+    prices: FloatMatrix | None = None
+    if "price_last_observed" in past.columns:
+        price_wide = (
+            past.pivot(index="date", columns="stock_code", values="price_last_observed")
+            .reindex(dates)
+            .reindex(wide.columns, axis=1)
+            .ffill()
+        )
+        prices = price_wide.to_numpy(dtype=np.float64)
     return HistoryMatrix(
         dates=dates,
         codes=tuple(str(c) for c in wide.columns),
         values=wide.to_numpy(dtype=np.float64),
         trading=trading_by_day.to_numpy(dtype=bool),
         cutoff=cut,
+        prices=prices,
     )
 
 
@@ -113,6 +125,10 @@ class Forecaster(ABC):
     @abstractmethod
     def params(self) -> dict[str, Any]:
         """JSON-serialisable configuration, recorded with every forecast."""
+
+    def run_info(self) -> dict[str, Any]:
+        """Facts about the most recent ``predict`` call (e.g. training rows); default none."""
+        return {}
 
     @abstractmethod
     def predict(self, history: HistoryMatrix, future_dates: pd.DatetimeIndex) -> FloatMatrix:
@@ -189,6 +205,7 @@ def run_forecast(
         "series": n_series,
         "series_without_trading_history": int((obs == 0).sum()),
         "closed_weekdays_zeroed": sorted(closed),
+        "run_info": model.run_info(),
     }
     _LOG.info(
         "%s: %d series x %d days from cutoff %s", model.name, n_series, horizon, metadata["cutoff"]

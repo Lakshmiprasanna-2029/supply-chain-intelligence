@@ -17,6 +17,7 @@ dependencies = [
     "pyarrow>=15",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.6,<3",
+    "scikit-learn>=1.5,<2",
 ]
 
 [project.optional-dependencies]
@@ -63,6 +64,11 @@ strict = true
 warn_unreachable = true
 plugins = ["pydantic.mypy"]
 files = ["src"]
+
+[[tool.mypy.overrides]]
+# scikit-learn ships no type information; only its import is exempted.
+module = ["sklearn", "sklearn.*"]
+ignore_missing_imports = true
 
 [tool.pydantic-mypy]
 init_forbid_extra = true

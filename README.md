@@ -4,8 +4,8 @@ A typed Python project for demand forecasting, inventory intelligence and constr
 replenishment optimization, built phase by phase with tests and documented assumptions.
 
 > **Status:** Phases 00–05 (foundation, validated ingestion, data quality reports,
-> canonical daily demand dataset, exploratory diagnostics, baseline forecasters).
-> Advanced forecasting, evaluation, inventory, optimization, simulation, API and dashboard are **not
+> canonical daily demand dataset, exploratory diagnostics, baseline and gradient-boosting
+> forecasters). Evaluation, inventory, optimization, simulation, API and dashboard are **not
 > implemented yet**. See [docs/EXECUTION_STATUS.md](docs/EXECUTION_STATUS.md).
 
 ## Data
@@ -57,7 +57,8 @@ src/supply_chain/
   quality/             data quality rules, JSON/Markdown reports, CLI
   datasets/            canonical daily demand panel, calendar, products, CLI
   analysis/            descriptive demand diagnostics (intermittency, trend, calendar)
-  forecasting/         forecaster interface, leakage-safe history, baseline models
+  features/            leakage-safe origin features for direct multi-horizon models
+  forecasting/         forecaster interface, leakage-safe history, baselines, gradient boosting
 tests/unit/            unit tests
 tests/integration/     file-based tests on handcrafted fixtures
 tests/qa/              independent test-phase suites (on phase/test-* branches)

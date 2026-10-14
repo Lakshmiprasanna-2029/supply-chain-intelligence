@@ -15,8 +15,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | 02 | Data Quality & Validation Reports | PASS | PASS | `phase/02-data-quality` | `phase/test-02-data-quality` |
 | 03 | Demand Dataset Assembly & Time-Series Contracts | PASS | PASS | `phase/03-demand-dataset` | `phase/test-03-demand-dataset` |
 | 04 | Demand Exploratory Analysis & Diagnostics | PASS | PASS | `phase/04-exploratory-analysis` | `phase/test-04-exploratory-analysis` |
-| 05 | Forecasting Baselines | PASS | NOT_STARTED | `phase/05-forecasting-baselines` | `phase/test-05-forecasting-baselines` |
-| 06 | Advanced Forecasting Models & Features | NOT_STARTED | NOT_STARTED | `phase/06-advanced-forecasting` | `phase/test-06-advanced-forecasting` |
+| 05 | Forecasting Baselines | PASS | PASS | `phase/05-forecasting-baselines` | `phase/test-05-forecasting-baselines` |
+| 06 | Advanced Forecasting Models & Features | PASS | NOT_STARTED | `phase/06-advanced-forecasting` | `phase/test-06-advanced-forecasting` |
 | 07 | Forecast Backtesting & Evaluation | NOT_STARTED | NOT_STARTED | `phase/07-forecast-evaluation` | `phase/test-07-forecast-evaluation` |
 | 08 | Inventory Intelligence & Replenishment Policies | NOT_STARTED | NOT_STARTED | `phase/08-inventory-intelligence` | `phase/test-08-inventory-intelligence` |
 | 09 | Constrained Replenishment Optimization | NOT_STARTED | NOT_STARTED | `phase/09-optimization-engine` | `phase/test-09-optimization-engine` |
@@ -179,4 +179,28 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   Markdown) because the doc was edited after the last gate run of commit `29706d5`. No
   production behaviour was affected. Fixed in commit `docs: apply ruff format to
   forecasting example`; the gate script now aborts the commit when any gate fails.
-- **Next prerequisite:** independent test phase `phase/test-05-forecasting-baselines`.
+- **Independent test phase:** PASS. `phase/test-05-forecasting-baselines` commit `587c7c3`
+  (`tests/qa/test_phase05_forecasting_baselines.py`, 14 tests) was created from `29706d5`;
+  at that commit `ruff format --check .` failed on the inherited doc (see above), which I
+  noticed only after committing. Because the test branch already had its own commit it
+  was not rebased; instead the committed QA file was re-run on top of the fixed
+  implementation `ef04a7c`: 202 passed, ruff check/format, `mypy src`, `git diff --check`
+  exit 0 (QA file removed again afterwards, nothing committed on the implementation branch).
+
+## Phase 06 — Advanced Forecasting Models & Features
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/05-forecasting-baselines` @ `ef04a7c` (the empty `phase/06` branch was
+  fast-forwarded from `29706d5`). Clean tree at start.
+- **Delivered:** `src/supply_chain/features/origin.py` (17 origin features, cumulative-sum
+  window stats, `training_examples`), `src/supply_chain/forecasting/gbm.py`
+  (`GradientBoostingForecaster`, `TreeParams`, train-only temporal tuning, sparse fallback,
+  seeded subsampling), `HistoryMatrix.prices` and `Forecaster.run_info()` hook in
+  `forecasting/base.py`, scikit-learn runtime dependency and a mypy override limited to
+  `sklearn.*` imports, `tests/unit/features/`, `tests/integration/forecasting/test_gradient_boosting.py`,
+  `docs/advanced_forecasting.md`.
+- **Accuracy:** not claimed here (Phase 07).
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 214 passed;
+  `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0; `git diff --check` → 0.
+- **Known issues:** none.
+- **Next prerequisite:** independent test phase `phase/test-06-advanced-forecasting`.
