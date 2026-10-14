@@ -13,8 +13,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | 00 | Project Foundation & Engineering Standards | PASS | PASS | `phase/00-foundation` | `phase/test-00-foundation` |
 | 01 | Data Ingestion & Dataset Contracts | PASS | PASS | `phase/01-data-ingestion` | `phase/test-01-data-ingestion` |
 | 02 | Data Quality & Validation Reports | PASS | PASS | `phase/02-data-quality` | `phase/test-02-data-quality` |
-| 03 | Demand Dataset Assembly & Time-Series Contracts | PASS | NOT_STARTED | `phase/03-demand-dataset` | `phase/test-03-demand-dataset` |
-| 04 | Demand Exploratory Analysis & Diagnostics | NOT_STARTED | NOT_STARTED | `phase/04-exploratory-analysis` | `phase/test-04-exploratory-analysis` |
+| 03 | Demand Dataset Assembly & Time-Series Contracts | PASS | PASS | `phase/03-demand-dataset` | `phase/test-03-demand-dataset` |
+| 04 | Demand Exploratory Analysis & Diagnostics | PASS | NOT_STARTED | `phase/04-exploratory-analysis` | `phase/test-04-exploratory-analysis` |
 | 05 | Forecasting Baselines | NOT_STARTED | NOT_STARTED | `phase/05-forecasting-baselines` | `phase/test-05-forecasting-baselines` |
 | 06 | Advanced Forecasting Models & Features | NOT_STARTED | NOT_STARTED | `phase/06-advanced-forecasting` | `phase/test-06-advanced-forecasting` |
 | 07 | Forecast Backtesting & Evaluation | NOT_STARTED | NOT_STARTED | `phase/07-forecast-evaluation` | `phase/test-07-forecast-evaluation` |
@@ -126,4 +126,24 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0 (17 files);
   `git diff --check` → 0.
 - **Known issues:** none. Synthetic operational inputs intentionally absent (Phase 08).
-- **Next prerequisite:** independent test phase `phase/test-03-demand-dataset`.
+- **Independent test phase:** PASS on `phase/test-03-demand-dataset`, commit `f1d4e22`,
+  based on `phase/03-demand-dataset` @ `020b9a0`. `tests/qa/test_phase03_demand_dataset.py`:
+  17 tests (one expectation in the QA file was corrected before commit: it miscounted
+  sale-days; the implementation was right). Full suite 157 passed; ruff check/format,
+  `mypy src`, `git diff --check` exit 0. Diff vs implementation: `tests/qa/` only.
+
+## Phase 04 — Demand Exploratory Analysis & Diagnostics
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/03-demand-dataset` @ `020b9a0`. Clean tree at start.
+- **Delivered:** `src/supply_chain/analysis/{diagnostics,report,cli}.py`,
+  `tests/unit/analysis/`, `tests/integration/analysis/`, `docs/exploratory_analysis.md`;
+  decision-log ordering fix.
+- **Real-data run (measured):** 4,706 series; lumpy 3,736 / intermittent 655 / erratic 312 /
+  smooth 3; median ADI 6.32; hierarchy reconciled (see `docs/exploratory_analysis.md`).
+- **Plotting:** not implemented — no plotting dependency added (optional per phase spec).
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 160 passed;
+  `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0 (21 files);
+  `git diff --check` → 0.
+- **Known issues:** none.
+- **Next prerequisite:** independent test phase `phase/test-04-exploratory-analysis`.

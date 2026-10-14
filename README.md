@@ -3,8 +3,8 @@
 A typed Python project for demand forecasting, inventory intelligence and constrained
 replenishment optimization, built phase by phase with tests and documented assumptions.
 
-> **Status:** Phases 00–03 (foundation, validated ingestion, data quality reports,
-> canonical daily demand dataset). Forecasting, inventory, optimization, simulation, API and dashboard are **not
+> **Status:** Phases 00–04 (foundation, validated ingestion, data quality reports,
+> canonical daily demand dataset, exploratory diagnostics). Forecasting, inventory, optimization, simulation, API and dashboard are **not
 > implemented yet**. See [docs/EXECUTION_STATUS.md](docs/EXECUTION_STATUS.md).
 
 ## Data
@@ -55,6 +55,7 @@ src/supply_chain/
   data/                Online Retail II ingestion contracts, parquet cache, CLI
   quality/             data quality rules, JSON/Markdown reports, CLI
   datasets/            canonical daily demand panel, calendar, products, CLI
+  analysis/            descriptive demand diagnostics (intermittency, trend, calendar)
 tests/unit/            unit tests
 tests/integration/     file-based tests on handcrafted fixtures
 tests/qa/              independent test-phase suites (on phase/test-* branches)
