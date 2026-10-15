@@ -17,8 +17,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | 04 | Demand Exploratory Analysis & Diagnostics | PASS | PASS | `phase/04-exploratory-analysis` | `phase/test-04-exploratory-analysis` |
 | 05 | Forecasting Baselines | PASS | PASS | `phase/05-forecasting-baselines` | `phase/test-05-forecasting-baselines` |
 | 06 | Advanced Forecasting Models & Features | PASS | PASS | `phase/06-advanced-forecasting` | `phase/test-06-advanced-forecasting` |
-| 07 | Forecast Backtesting & Evaluation | PASS | NOT_STARTED | `phase/07-forecast-evaluation` | `phase/test-07-forecast-evaluation` |
-| 08 | Inventory Intelligence & Replenishment Policies | NOT_STARTED | NOT_STARTED | `phase/08-inventory-intelligence` | `phase/test-08-inventory-intelligence` |
+| 07 | Forecast Backtesting & Evaluation | PASS | PASS | `phase/07-forecast-evaluation` | `phase/test-07-forecast-evaluation` |
+| 08 | Inventory Intelligence & Replenishment Policies | PASS | NOT_STARTED | `phase/08-inventory-intelligence` | `phase/test-08-inventory-intelligence` |
 | 09 | Constrained Replenishment Optimization | NOT_STARTED | NOT_STARTED | `phase/09-optimization-engine` | `phase/test-09-optimization-engine` |
 | 10 | Scenario Simulation & Sensitivity Analysis | NOT_STARTED | NOT_STARTED | `phase/10-scenario-simulation` | `phase/test-10-scenario-simulation` |
 | 11 | Decision API, Experiment Tracking & Artifact Lineage | NOT_STARTED | NOT_STARTED | `phase/11-api-mlops` | `phase/test-11-api-mlops` |
@@ -233,4 +233,23 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 - **Quality gates (observed):** `python -m pytest -q` → exit 0, 243 passed;
   `ruff check .` → 0; `ruff format --check .` → 0; `mypy src` → 0; `git diff --check` → 0.
 - **Known issues:** none.
-- **Next prerequisite:** independent test phase `phase/test-07-forecast-evaluation`.
+- **Independent test phase:** PASS on `phase/test-07-forecast-evaluation`, commit `57d0451`,
+  based on `64d8947`. `tests/qa/test_phase07_forecast_evaluation.py`: 13 tests. Full suite
+  256 passed; all gates exit 0 (gated commit). Diff vs implementation: `tests/qa/` only.
+
+## Phase 08 — Inventory Intelligence & Replenishment Policies
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/07-forecast-evaluation` @ `64d8947`. Clean tree at start.
+- **Delivered:** `src/supply_chain/scenarios/{models,synthetic}.py` (provenance-labelled
+  operational contract, JSON loader, seeded synthetic generator with recorded assumptions),
+  `src/supply_chain/inventory/{policy,recommend,cli}.py` (z, SS, ROP, order-up-to, normal
+  loss, fill-rate estimate, pack/MOQ rounding, EOQ, projections, history estimates,
+  recommendations), `tests/unit/inventory/`, `tests/integration/inventory/`,
+  `docs/inventory_policy.md`.
+- **Example run (calculated on synthetic inputs):** 48/50 items to order, £55,636 vs £23,928
+  synthetic budget (documented as illustration only).
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 289 passed; ruff check/format,
+  `mypy src`, `git diff --check` → 0.
+- **Known issues:** none. Normal approximation flagged for 45/50 example items.
+- **Next prerequisite:** independent test phase `phase/test-08-inventory-intelligence`.
