@@ -20,8 +20,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | 07 | Forecast Backtesting & Evaluation | PASS | PASS | `phase/07-forecast-evaluation` | `phase/test-07-forecast-evaluation` |
 | 08 | Inventory Intelligence & Replenishment Policies | PASS | PASS | `phase/08-inventory-intelligence` | `phase/test-08-inventory-intelligence` |
 | 09 | Constrained Replenishment Optimization | PASS | PASS | `phase/09-optimization-engine` | `phase/test-09-optimization-engine` |
-| 10 | Scenario Simulation & Sensitivity Analysis | PASS | NOT_STARTED | `phase/10-scenario-simulation` | `phase/test-10-scenario-simulation` |
-| 11 | Decision API, Experiment Tracking & Artifact Lineage | NOT_STARTED | NOT_STARTED | `phase/11-api-mlops` | `phase/test-11-api-mlops` |
+| 10 | Scenario Simulation & Sensitivity Analysis | PASS | PASS | `phase/10-scenario-simulation` | `phase/test-10-scenario-simulation` |
+| 11 | Decision API, Experiment Tracking & Artifact Lineage | PASS | NOT_STARTED | `phase/11-api-mlops` | `phase/test-11-api-mlops` |
 | 12 | Decision-Support Dashboard | NOT_STARTED | NOT_STARTED | `phase/12-dashboard` | `phase/test-12-dashboard` |
 | 13 | Production Hardening, CI & Portfolio Release | NOT_STARTED | NOT_STARTED | `phase/13-production-hardening` | `phase/test-13-production-hardening` |
 
@@ -290,4 +290,22 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 - **Quality gates (observed):** `python -m pytest -q` → exit 0, 315 passed; ruff check/format,
   `mypy src`, `git diff --check` → 0.
 - **Known issues:** none.
-- **Next prerequisite:** independent test phase `phase/test-10-scenario-simulation`.
+- **Independent test phase:** PASS on `phase/test-10-scenario-simulation`, commit `73b912a`,
+  based on `55f5885`. `tests/qa/test_phase10_scenario_simulation.py`: 8 tests (unit
+  conservation, zero lead time, distribution means, monotonicity, case-order independence).
+  Full suite 323 passed; all gates exit 0.
+
+## Phase 11 — Decision API, Experiment Tracking & Artifact Lineage
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/10-scenario-simulation` @ `55f5885`. Clean tree at start.
+- **Delivered:** `src/supply_chain/services/{schemas,lineage,decision}.py` (bounded request
+  models, lineage records, `NullTracker`/`JsonlTracker`, `DecisionService`),
+  `src/supply_chain/api/{app,main}.py` (FastAPI `/api/v1`, error contract), `tracking_backend`
+  setting, runtime deps fastapi + uvicorn, dev dep httpx, a pytest filter for Starlette's
+  "httpx is deprecated in TestClient" message, `tests/integration/api/`, `docs/api.md`.
+- **Smoke run:** uvicorn on 127.0.0.1 → health 200, six OpenAPI paths.
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 335 passed; ruff check/format,
+  `mypy src` (55 files), `git diff --check` → 0.
+- **Known issues:** MLflow not integrated (documented; optional per spec).
+- **Next prerequisite:** independent test phase `phase/test-11-api-mlops`.

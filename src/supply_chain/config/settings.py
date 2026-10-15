@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     data_dir: Path = Field(default=Path("data"), description="Root for raw/interim data.")
     artifacts_dir: Path = Field(default=Path("artifacts"), description="Generated outputs.")
     random_seed: int = Field(default=42, ge=0, le=2**32 - 1)
+    tracking_backend: Literal["none", "jsonl"] = Field(
+        default="none", description="experiment tracking: disabled or local JSON lines"
+    )
 
     @field_validator("log_level", mode="before")
     @classmethod

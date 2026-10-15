@@ -6,7 +6,8 @@ replenishment optimization, built phase by phase with tests and documented assum
 > **Status:** Phases 00–05 (foundation, validated ingestion, data quality reports,
 > canonical daily demand dataset, exploratory diagnostics, baseline and gradient-boosting
 > forecasters, rolling-origin evaluation, inventory policies on labelled scenarios,
-> constrained replenishment optimization, seeded scenario simulation). API, inventory, optimization, simulation, API and dashboard are **not
+> constrained replenishment optimization, seeded scenario simulation, decision API with
+> lineage). Dashboard, inventory, optimization, simulation, API and dashboard are **not
 > implemented yet**. See [docs/EXECUTION_STATUS.md](docs/EXECUTION_STATUS.md).
 
 ## Data
@@ -65,6 +66,8 @@ src/supply_chain/
   inventory/           safety stock, reorder point, order-up-to, recommendations
   optimization/        OR-Tools MIP vs baseline with solver status and constraint checks
   simulation/          seeded stress scenarios and sensitivity sweeps (simulated outputs)
+  services/            web-independent decision services, schemas, lineage, tracking
+  api/                 FastAPI /api/v1 routes and error contract
 tests/unit/            unit tests
 tests/integration/     file-based tests on handcrafted fixtures
 tests/qa/              independent test-phase suites (on phase/test-* branches)
