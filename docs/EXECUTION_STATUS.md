@@ -22,8 +22,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | 09 | Constrained Replenishment Optimization | PASS | PASS | `phase/09-optimization-engine` | `phase/test-09-optimization-engine` |
 | 10 | Scenario Simulation & Sensitivity Analysis | PASS | PASS | `phase/10-scenario-simulation` | `phase/test-10-scenario-simulation` |
 | 11 | Decision API, Experiment Tracking & Artifact Lineage | PASS | PASS | `phase/11-api-mlops` | `phase/test-11-api-mlops` |
-| 12 | Decision-Support Dashboard | PASS | NOT_STARTED | `phase/12-dashboard` | `phase/test-12-dashboard` |
-| 13 | Production Hardening, CI & Portfolio Release | NOT_STARTED | NOT_STARTED | `phase/13-production-hardening` | `phase/test-13-production-hardening` |
+| 12 | Decision-Support Dashboard | PASS | PASS | `phase/12-dashboard` | `phase/test-12-dashboard` |
+| 13 | Production Hardening, CI & Portfolio Release | PASS | NOT_STARTED | `phase/13-production-hardening` | `phase/test-13-production-hardening` |
 
 ## Phase 00 — Project Foundation & Engineering Standards
 
@@ -328,4 +328,29 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 - **Quality gates (observed):** `python -m pytest -q` → exit 0, 341 passed; ruff check/format,
   `mypy src` (58 files), `git diff --check` → 0.
 - **Known issues:** none.
-- **Next prerequisite:** independent test phase `phase/test-12-dashboard`.
+- **Independent test phase:** PASS on `phase/test-12-dashboard`, commit `1d6da20`, based on
+  `41719cd`. `tests/qa/test_phase12_dashboard.py`: 5 tests (load-state semantics, adapter
+  ordering/caps, gradient boosting through the adapter, infeasible optimization and corrupt
+  evaluation states in the app, interactive controls). Full suite 346 passed; gates exit 0.
+
+## Phase 13 — Production Hardening, CI & Portfolio Release
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/12-dashboard` @ `41719cd`. Clean tree at start.
+- **Delivered:** `src/supply_chain/pipeline.py` (`sci-demo` end-to-end demo through every
+  stage CLI, `demo_summary.json` with labels), `.github/workflows/ci.yml` (read-only
+  permissions; install with constraints, ruff, format, strict mypy, pytest, fixture demo,
+  build, whitespace), `requirements/constraints.txt` (exact verified versions),
+  `dashboard` extra (Streamlit was imported but undeclared), removal of the unapproved MIT
+  licence claim from `pyproject.toml`, `tests/release/` (fixture demo, declared-vs-imported
+  dependencies, CI parity, tracked data/large-file and secret audit, .gitignore), portfolio
+  README with measured results only.
+- **Real-data demo (measured):** `sci-demo` on the verified xlsx → all 7 stages exit 0
+  (~2 min); evaluation report byte-identical to the Phase 07 run.
+- **Build:** `python -m build` → sdist (90 files) and wheel (65 files, includes `py.typed`,
+  no data/artifacts).
+- **Skipped checks:** dependency vulnerability audit (`pip-audit` not installed and needs
+  network access to an advisory database); security linting is covered by Ruff's `S`
+  (flake8-bandit) rules, which pass. GitHub Actions was not executed (nothing pushed); its
+  commands are the local gates, checked by `tests/release`.
+- **Next prerequisite:** independent test phase `phase/test-13-production-hardening`.

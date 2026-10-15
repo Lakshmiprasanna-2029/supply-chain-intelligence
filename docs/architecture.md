@@ -33,15 +33,15 @@
 | `supply_chain.services` | 11 | Bounded pydantic request schemas, `DecisionService` facade over all domain modules, lineage records, optional JSONL tracking. |
 | `supply_chain.api` | 11 | FastAPI app factory, versioned routes, unified error contract; ASGI entry `supply_chain.api.main:app`. |
 | `supply_chain.dashboard` | 12 | Streamlit app (presentation only) and adapters with ok/missing/error load states; forecasts via `DecisionService`. |
+| `supply_chain.pipeline` | 13 | `sci-demo`: reproducible end-to-end run through every stage CLI with a labelled summary. |
 | `supply_chain.data.cli` | 01 | `python -m supply_chain.data.cli <file>` prints the ingestion summary. |
 | `supply_chain.core.logging` | 00 | `configure_logging()` installs exactly one handler on the `supply_chain` logger (text or JSON), leaving root/third-party loggers alone; `get_logger()` namespaces loggers. |
 
-## Planned flow (later phases, not yet implemented)
+## Flow (all phases implemented)
 
 Data source contracts → ingestion and quality reports → canonical demand dataset →
 diagnostics → baseline and advanced forecasting → temporal backtesting → inventory
 policies → constrained optimization → seeded scenario simulation → decision API with
 lineage → Streamlit dashboard → hardening and release.
 
-Each of these is delivered in its own phase branch; this document is updated as modules
-become real.
+Each stage was delivered on its own phase branch (see EXECUTION_STATUS.md).
