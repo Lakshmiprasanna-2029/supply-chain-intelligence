@@ -19,8 +19,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | 06 | Advanced Forecasting Models & Features | PASS | PASS | `phase/06-advanced-forecasting` | `phase/test-06-advanced-forecasting` |
 | 07 | Forecast Backtesting & Evaluation | PASS | PASS | `phase/07-forecast-evaluation` | `phase/test-07-forecast-evaluation` |
 | 08 | Inventory Intelligence & Replenishment Policies | PASS | PASS | `phase/08-inventory-intelligence` | `phase/test-08-inventory-intelligence` |
-| 09 | Constrained Replenishment Optimization | PASS | NOT_STARTED | `phase/09-optimization-engine` | `phase/test-09-optimization-engine` |
-| 10 | Scenario Simulation & Sensitivity Analysis | NOT_STARTED | NOT_STARTED | `phase/10-scenario-simulation` | `phase/test-10-scenario-simulation` |
+| 09 | Constrained Replenishment Optimization | PASS | PASS | `phase/09-optimization-engine` | `phase/test-09-optimization-engine` |
+| 10 | Scenario Simulation & Sensitivity Analysis | PASS | NOT_STARTED | `phase/10-scenario-simulation` | `phase/test-10-scenario-simulation` |
 | 11 | Decision API, Experiment Tracking & Artifact Lineage | NOT_STARTED | NOT_STARTED | `phase/11-api-mlops` | `phase/test-11-api-mlops` |
 | 12 | Decision-Support Dashboard | NOT_STARTED | NOT_STARTED | `phase/12-dashboard` | `phase/test-12-dashboard` |
 | 13 | Production Hardening, CI & Portfolio Release | NOT_STARTED | NOT_STARTED | `phase/13-production-hardening` | `phase/test-13-production-hardening` |
@@ -272,4 +272,22 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 - **Quality gates (observed):** `python -m pytest -q` → exit 0, 303 passed; ruff check/format,
   `mypy src`, `git diff --check` → 0.
 - **Known issues:** none.
-- **Next prerequisite:** independent test phase `phase/test-09-optimization-engine`.
+- **Independent test phase:** PASS on `phase/test-09-optimization-engine`, commit `ea5b8d0`,
+  based on `2c329a8`. `tests/qa/test_phase09_optimization_engine.py`: 28 tests, including a
+  brute-force enumeration check that the MIP objective equals the true optimum on 12 seeded
+  random instances. Full suite 331 passed; all gates exit 0.
+
+## Phase 10 — Scenario Simulation & Sensitivity Analysis
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/09-optimization-engine` @ `2c329a8`. Clean tree at start.
+- **Delivered:** `src/supply_chain/simulation/{engine,cli}.py` (stress cases, `apply_stress`,
+  negative-binomial/Poisson demand and normal lead-time draws with common random numbers,
+  lost-sales simulator, per-policy metrics, sensitivity sweeps, CLI),
+  `tests/unit/simulation/`, `tests/integration/simulation/`, `docs/scenario_simulation.md`.
+- **Example (SIMULATED, synthetic inputs):** budget sweep ×0.25…×3 raises optimized fill rate
+  0.566 → 0.783; baseline invalid in every case.
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 315 passed; ruff check/format,
+  `mypy src`, `git diff --check` → 0.
+- **Known issues:** none.
+- **Next prerequisite:** independent test phase `phase/test-10-scenario-simulation`.
