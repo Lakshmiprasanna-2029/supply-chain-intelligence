@@ -32,6 +32,7 @@
 | `supply_chain.simulation` | 10 | Stress cases, common-random-number Monte-Carlo of baseline vs optimized plans, sensitivity sweeps, CLI; all outputs labelled simulated. |
 | `supply_chain.services` | 11 | Bounded pydantic request schemas, `DecisionService` facade over all domain modules, lineage records, optional JSONL tracking. |
 | `supply_chain.api` | 11 | FastAPI app factory, versioned routes, unified error contract; ASGI entry `supply_chain.api.main:app`. |
+| `supply_chain.dashboard` | 12 | Streamlit app (presentation only) and adapters with ok/missing/error load states; forecasts via `DecisionService`. |
 | `supply_chain.data.cli` | 01 | `python -m supply_chain.data.cli <file>` prints the ingestion summary. |
 | `supply_chain.core.logging` | 00 | `configure_logging()` installs exactly one handler on the `supply_chain` logger (text or JSON), leaving root/third-party loggers alone; `get_logger()` namespaces loggers. |
 

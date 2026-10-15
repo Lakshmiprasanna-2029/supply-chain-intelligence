@@ -21,8 +21,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | 08 | Inventory Intelligence & Replenishment Policies | PASS | PASS | `phase/08-inventory-intelligence` | `phase/test-08-inventory-intelligence` |
 | 09 | Constrained Replenishment Optimization | PASS | PASS | `phase/09-optimization-engine` | `phase/test-09-optimization-engine` |
 | 10 | Scenario Simulation & Sensitivity Analysis | PASS | PASS | `phase/10-scenario-simulation` | `phase/test-10-scenario-simulation` |
-| 11 | Decision API, Experiment Tracking & Artifact Lineage | PASS | NOT_STARTED | `phase/11-api-mlops` | `phase/test-11-api-mlops` |
-| 12 | Decision-Support Dashboard | NOT_STARTED | NOT_STARTED | `phase/12-dashboard` | `phase/test-12-dashboard` |
+| 11 | Decision API, Experiment Tracking & Artifact Lineage | PASS | PASS | `phase/11-api-mlops` | `phase/test-11-api-mlops` |
+| 12 | Decision-Support Dashboard | PASS | NOT_STARTED | `phase/12-dashboard` | `phase/test-12-dashboard` |
 | 13 | Production Hardening, CI & Portfolio Release | NOT_STARTED | NOT_STARTED | `phase/13-production-hardening` | `phase/test-13-production-hardening` |
 
 ## Phase 00 — Project Foundation & Engineering Standards
@@ -308,4 +308,24 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 - **Quality gates (observed):** `python -m pytest -q` → exit 0, 335 passed; ruff check/format,
   `mypy src` (55 files), `git diff --check` → 0.
 - **Known issues:** MLflow not integrated (documented; optional per spec).
-- **Next prerequisite:** independent test phase `phase/test-11-api-mlops`.
+- **Independent test phase:** PASS on `phase/test-11-api-mlops`, commit `793c15c`, based on
+  `b7062a8`. `tests/qa/test_phase11_api_mlops.py`: 17 tests (boundary validation per
+  endpoint, malformed JSON, fallback reporting, infeasible-as-result, strict JSON, lineage,
+  tracking accumulation, invalid requests not tracked). Full suite 352 passed; gates exit 0.
+
+## Phase 12 — Decision-Support Dashboard
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/11-api-mlops` @ `b7062a8`. Clean tree at start.
+- **Delivered:** `src/supply_chain/dashboard/{adapters,app}.py` (Streamlit, six tabs, explicit
+  ok/missing/error states, provenance/units/cutoff/model/synthetic/simulated labels),
+  `tests/integration/dashboard/` (adapters + Streamlit `AppTest`), `docs/dashboard.md`.
+  A dashboard test exposed a hard-coded default forecast cutoff outside the fixture's date
+  range; fixed before commit (bounds now come from dataset metadata).
+- **Manual browser check:** all tabs render on real artifacts, no exceptions/console errors.
+  For this a `sci-dashboard` entry was added to the workspace-level
+  `X:i projects\.claude\launch.json` (outside the repository; local tooling only).
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 341 passed; ruff check/format,
+  `mypy src` (58 files), `git diff --check` → 0.
+- **Known issues:** none.
+- **Next prerequisite:** independent test phase `phase/test-12-dashboard`.
