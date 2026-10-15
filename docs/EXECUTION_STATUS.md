@@ -23,7 +23,7 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | 10 | Scenario Simulation & Sensitivity Analysis | PASS | PASS | `phase/10-scenario-simulation` | `phase/test-10-scenario-simulation` |
 | 11 | Decision API, Experiment Tracking & Artifact Lineage | PASS | PASS | `phase/11-api-mlops` | `phase/test-11-api-mlops` |
 | 12 | Decision-Support Dashboard | PASS | PASS | `phase/12-dashboard` | `phase/test-12-dashboard` |
-| 13 | Production Hardening, CI & Portfolio Release | PASS | NOT_STARTED | `phase/13-production-hardening` | `phase/test-13-production-hardening` |
+| 13 | Production Hardening, CI & Portfolio Release | PASS | PASS | `phase/13-production-hardening` | `phase/test-13-production-hardening` |
 
 ## Phase 00 — Project Foundation & Engineering Standards
 
@@ -353,4 +353,18 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   network access to an advisory database); security linting is covered by Ruff's `S`
   (flake8-bandit) rules, which pass. GitHub Actions was not executed (nothing pushed); its
   commands are the local gates, checked by `tests/release`.
-- **Next prerequisite:** independent test phase `phase/test-13-production-hardening`.
+- **Independent test phase:** PASS on `phase/test-13-production-hardening`, commits
+  `971141f` and `42f3cf0` (helper clean-up), based on `4dd8075`.
+  `tests/qa/test_phase13_production_hardening.py`: 13 tests — wheel built into a temp dir
+  (metadata, entry point, `py.typed`, no data/tests, no licence claim), fixture demo executed
+  from the unpacked wheel rather than the source tree, `--help` for all eight stage CLIs,
+  demo determinism, constraints pin every declared dependency, README figures match the
+  evaluation doc. Full suite 361 passed; all gates exit 0.
+
+## Overall
+
+All 14 implementation phases and 14 independent test phases: PASS. Six production defects
+were found by the independent test phases and fixed on the implementation branches
+(phases 00, 01, 02, 04, 06) plus one formatting gate miss (phase 05); each is recorded above.
+Independent QA suites remain on their `phase/test-*` branches (D-002); nothing has been
+merged, pushed or published.
