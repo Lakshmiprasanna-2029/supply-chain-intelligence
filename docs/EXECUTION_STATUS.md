@@ -363,7 +363,7 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 
 ## Overall
 
-All 14 implementation phases and 14 independent test phases: PASS. Six production defects
+All 14 implementation phases and 14 independent test phases: PASS. Five production defects
 were found by the independent test phases and fixed on the implementation branches
 (phases 00, 01, 02, 04, 06) plus one formatting gate miss (phase 05); each is recorded above.
 Independent QA suites remain on their `phase/test-*` branches (D-002); nothing has been
