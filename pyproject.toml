@@ -12,6 +12,7 @@ license = { text = "MIT" }
 authors = [{ name = "Mohammad Homaiyan" }]
 dependencies = [
     "numpy>=2.0,<3",
+    "ortools>=9.10,<10",
     "openpyxl>=3.1,<4",
     "pandas>=2.2,<4",
     "pyarrow>=15",
@@ -42,7 +43,12 @@ addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importli
 markers = [
     "integration: tests that exercise several modules or the filesystem together",
 ]
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+    # OR-Tools' SWIG extension emits this while initialising; escalating it to an error
+    # crashes the interpreter (access violation) during import.
+    "ignore:builtin type (SwigPyPacked|SwigPyObject|swigvarlink) has no __module__ attribute:DeprecationWarning",
+]
 
 [tool.ruff]
 line-length = 100
@@ -66,8 +72,8 @@ plugins = ["pydantic.mypy"]
 files = ["src"]
 
 [[tool.mypy.overrides]]
-# scikit-learn ships no type information; only its import is exempted.
-module = ["sklearn", "sklearn.*"]
+# scikit-learn and OR-Tools ship no type information; only their imports are exempted.
+module = ["sklearn", "sklearn.*", "ortools", "ortools.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]

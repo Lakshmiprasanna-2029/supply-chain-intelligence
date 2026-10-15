@@ -28,6 +28,7 @@
 | `supply_chain.evaluation` | 07 | Metrics with explicit undefined cases, rolling-origin `run_backtest` with row-identity check across models, product/total/step/cutoff summaries, baseline comparison, JSON/Markdown report, leakage-safe CLI (top-N ranked up to the first cutoff). |
 | `supply_chain.scenarios` | 08 | `OperationalScenario`/`ItemOperations` contract with provenance, JSON loading, seeded synthetic generator. |
 | `supply_chain.inventory` | 08 | Pure policy formulas, history-based demand estimates, (R, S) recommendations with risk flags, inventory projection, CLI. |
+| `supply_chain.optimization` | 09 | Solver-independent contracts, `evaluate_plan` (independent constraint/objective checks), `run_baseline`, `optimize` (OR-Tools SCIP), request builder, comparison, CLI. |
 | `supply_chain.data.cli` | 01 | `python -m supply_chain.data.cli <file>` prints the ingestion summary. |
 | `supply_chain.core.logging` | 00 | `configure_logging()` installs exactly one handler on the `supply_chain` logger (text or JSON), leaving root/third-party loggers alone; `get_logger()` namespaces loggers. |
 

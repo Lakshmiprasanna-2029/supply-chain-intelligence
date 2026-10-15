@@ -18,8 +18,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 | 05 | Forecasting Baselines | PASS | PASS | `phase/05-forecasting-baselines` | `phase/test-05-forecasting-baselines` |
 | 06 | Advanced Forecasting Models & Features | PASS | PASS | `phase/06-advanced-forecasting` | `phase/test-06-advanced-forecasting` |
 | 07 | Forecast Backtesting & Evaluation | PASS | PASS | `phase/07-forecast-evaluation` | `phase/test-07-forecast-evaluation` |
-| 08 | Inventory Intelligence & Replenishment Policies | PASS | NOT_STARTED | `phase/08-inventory-intelligence` | `phase/test-08-inventory-intelligence` |
-| 09 | Constrained Replenishment Optimization | NOT_STARTED | NOT_STARTED | `phase/09-optimization-engine` | `phase/test-09-optimization-engine` |
+| 08 | Inventory Intelligence & Replenishment Policies | PASS | PASS | `phase/08-inventory-intelligence` | `phase/test-08-inventory-intelligence` |
+| 09 | Constrained Replenishment Optimization | PASS | NOT_STARTED | `phase/09-optimization-engine` | `phase/test-09-optimization-engine` |
 | 10 | Scenario Simulation & Sensitivity Analysis | NOT_STARTED | NOT_STARTED | `phase/10-scenario-simulation` | `phase/test-10-scenario-simulation` |
 | 11 | Decision API, Experiment Tracking & Artifact Lineage | NOT_STARTED | NOT_STARTED | `phase/11-api-mlops` | `phase/test-11-api-mlops` |
 | 12 | Decision-Support Dashboard | NOT_STARTED | NOT_STARTED | `phase/12-dashboard` | `phase/test-12-dashboard` |
@@ -252,4 +252,24 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
 - **Quality gates (observed):** `python -m pytest -q` → exit 0, 289 passed; ruff check/format,
   `mypy src`, `git diff --check` → 0.
 - **Known issues:** none. Normal approximation flagged for 45/50 example items.
-- **Next prerequisite:** independent test phase `phase/test-08-inventory-intelligence`.
+- **Independent test phase:** PASS on `phase/test-08-inventory-intelligence`, commit
+  `297bbb2`, based on `08a2be4`. `tests/qa/test_phase08_inventory_intelligence.py`: 93 tests
+  (incl. 80 parametrised rounding invariants). Full suite 382 passed; all gates exit 0.
+
+## Phase 09 — Constrained Replenishment Optimization
+
+- **Status:** PASS (implementation)
+- **Base:** `phase/08-inventory-intelligence` @ `08a2be4`. Clean tree at start.
+- **Delivered:** `src/supply_chain/optimization/{contracts,evaluate,solver,build,cli}.py`
+  (pydantic contracts, independent plan evaluation, baseline, OR-Tools SCIP MIP with status
+  handling and objective reconciliation, request builder, comparison, CLI), OR-Tools runtime
+  dependency, mypy import exemption extended to `ortools.*`, a pytest warning filter limited
+  to OR-Tools' three SWIG `DeprecationWarning`s (escalating them crashes the interpreter on
+  import — observed access violation), `tests/unit/optimization/`,
+  `tests/integration/optimization/`, `docs/optimization_model.md`.
+- **Example (synthetic scenario):** baseline INFEASIBLE (budget, storage); optimizer OPTIMAL
+  within all constraints.
+- **Quality gates (observed):** `python -m pytest -q` → exit 0, 303 passed; ruff check/format,
+  `mypy src`, `git diff --check` → 0.
+- **Known issues:** none.
+- **Next prerequisite:** independent test phase `phase/test-09-optimization-engine`.
