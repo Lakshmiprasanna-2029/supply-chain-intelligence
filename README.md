@@ -122,6 +122,8 @@ mypy src
 python -m build
 ```
 
+Last local run: **348 passed** (Python 3.13, Windows 11, 2026-11-19).
+
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the same commands plus the
 fixture demo. Independent QA suites live on the `phase/test-*` branches (`tests/qa/`).
 
@@ -154,6 +156,10 @@ fixture demo. Independent QA suites live on the `phase/test-*` branches (`tests/
 | Dashboard shows "No ... available yet" | run the CLI named in the message (or the demo) and set `SCI_ARTIFACTS_DIR` |
 | Optimization returns `INFEASIBLE` | the scenario cannot satisfy its constraints (e.g. storage already full); inspect `constraints` in the result |
 
-## Licence
+## License
 
-Code licence not yet chosen by the owner. Data: CC BY 4.0 (UCI).
+Code: MIT (see [LICENSE](LICENSE)). Data: CC BY 4.0 (UCI Online Retail II, Chen 2012).
+
+## Author
+
+Mohammad Homaiyan — [@mmd607](https://github.com/mmd607)

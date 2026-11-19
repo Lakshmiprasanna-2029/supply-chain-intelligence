@@ -323,8 +323,8 @@ Environment used for all recorded results: Windows 11, Python 3.13.0, project-lo
   A dashboard test exposed a hard-coded default forecast cutoff outside the fixture's date
   range; fixed before commit (bounds now come from dataset metadata).
 - **Manual browser check:** all tabs render on real artifacts, no exceptions/console errors.
-  For this a `sci-dashboard` entry was added to the workspace-level
-  `X:/ai projects/.claude/launch.json` (outside the repository; local tooling only).
+  For this a `sci-dashboard` entry was added to a workspace-level launch configuration
+  (outside the repository; local tooling only).
 - **Quality gates (observed):** `python -m pytest -q` → exit 0, 341 passed; ruff check/format,
   `mypy src` (58 files), `git diff --check` → 0.
 - **Known issues:** none.
