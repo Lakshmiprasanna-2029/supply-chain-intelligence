@@ -1,4 +1,4 @@
-# Supply Chain Intelligence & Optimization
+﻿# Supply Chain Intelligence & Optimization
 
 End-to-end, tested Python system for **retail demand forecasting, inventory policy,
 constrained replenishment optimization and scenario simulation**, built on a real public
@@ -105,9 +105,9 @@ and caveats: [docs/forecast_evaluation.md](docs/forecast_evaluation.md).
 products, as of 2011-12-09). These are calculated estimates and simulated outcomes, not
 observations:
 
-- The (R,S) baseline wants £63,150 of orders for 49 items, breaking the synthetic £30,188
+- The (R,S) baseline wants Â£63,150 of orders for 49 items, breaking the synthetic Â£30,188
   cycle budget and the storage capacity.
-- The MIP returns **OPTIMAL** within every constraint: £30,187 spend on 10 items.
+- The MIP returns **OPTIMAL** within every constraint: Â£30,187 spend on 10 items.
 - Simulated fill rate of the valid optimized plan: 0.659 (base), 0.559 (+20 % demand), 0.573
   (lead time x2); budget sweep x0.5 / x1 / x2 gives 0.616 / 0.659 / 0.811. The infeasible
   baseline would reach 0.835 only by ignoring the constraints.
@@ -129,13 +129,13 @@ fixture demo. Independent QA suites live on the `phase/test-*` branches (`tests/
 
 ## Documentation
 
-[architecture](docs/architecture.md) · [data contracts](docs/data_contracts.md) ·
-[data quality](docs/data_quality.md) · [demand dataset](docs/demand_dataset.md) ·
-[diagnostics](docs/exploratory_analysis.md) · [baselines](docs/forecasting_baselines.md) ·
-[advanced forecasting](docs/advanced_forecasting.md) ·
-[evaluation](docs/forecast_evaluation.md) · [inventory](docs/inventory_policy.md) ·
-[optimization](docs/optimization_model.md) · [simulation](docs/scenario_simulation.md) ·
-[API](docs/api.md) · [dashboard](docs/dashboard.md)
+[architecture](docs/architecture.md) Â· [data contracts](docs/data_contracts.md) Â·
+[data quality](docs/data_quality.md) Â· [demand dataset](docs/demand_dataset.md) Â·
+[diagnostics](docs/exploratory_analysis.md) Â· [baselines](docs/forecasting_baselines.md) Â·
+[advanced forecasting](docs/advanced_forecasting.md) Â·
+[evaluation](docs/forecast_evaluation.md) Â· [inventory](docs/inventory_policy.md) Â·
+[optimization](docs/optimization_model.md) Â· [simulation](docs/scenario_simulation.md) Â·
+[API](docs/api.md) Â· [dashboard](docs/dashboard.md)
 
 ## Limitations
 
@@ -168,7 +168,7 @@ Code: MIT (see [LICENSE](LICENSE)). Data: CC BY 4.0 (UCI Online Retail II, Chen 
 
 ## Supplier Intelligence Extension
 
-This project extends the original supply-chain planning platform with a supplier intelligence module for evaluating supplier delivery reliability using purchase-order and delivery history.
+The Supplier Intelligence module evaluates supplier delivery reliability using purchase-order and delivery history.
 
 ### Features
 
@@ -192,9 +192,9 @@ The supplier reliability score uses three weighted components:
 
 Supplier ratings are assigned using the following thresholds:
 
-- Excellent: 85–100
-- Good: 70–84.99
-- Average: 50–69.99
+- Excellent: 85â€“100
+- Good: 70â€“84.99
+- Average: 50â€“69.99
 - Poor: Below 50
 - Insufficient data: No completed deliveries
 
