@@ -244,4 +244,30 @@ The extension includes unit tests for performance calculations, reliability scor
 
 The complete project test suite passes: **371 tests**.
 
-###
+## System Architecture
+
+```mermaid
+flowchart TD
+    A["UCI Online Retail II Dataset"] --> B["Data Ingestion"]
+    B --> C["Data Quality Validation"]
+    C --> D["Demand Dataset"]
+    D --> E["Demand Diagnostics"]
+    D --> F["Forecasting Models"]
+    F --> G["Rolling-Origin Evaluation"]
+    G --> H["Inventory Policy"]
+    H --> I["OR-Tools Procurement Optimization"]
+    I --> J["Monte Carlo Simulation"]
+
+    K["Supplier Purchase Orders CSV"] --> L["Supplier Data Validation"]
+    M["Supplier Deliveries CSV"] --> L
+    L --> N["Supplier Performance Analytics"]
+    N --> O["Reliability Scoring and Ranking"]
+    O --> P["Recommendation Enrichment"]
+
+    J --> Q["FastAPI Decision Services"]
+    P --> Q
+    Q --> R["REST API"]
+    R --> S["Streamlit Dashboard"]
+```
+
+The supplier intelligence module enriches recommendations with supplier performance information without changing optimized order quantities.
