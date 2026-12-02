@@ -8,6 +8,11 @@ from typing import Final, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from supply_chain.scenarios.models import OperationalScenario
+from supply_chain.suppliers.schemas import (
+    PurchaseOrderRecord,
+    SupplierDeliveryRecord,
+)
+
 
 MAX_SERIES: Final = 200
 MAX_HISTORY_DAYS: Final = 1500
@@ -120,3 +125,8 @@ class SimulationServiceRequest(InventoryRequest):
     horizon_days: int = Field(default=28, ge=1, le=MAX_HORIZON)
     replications: int = Field(default=200, ge=1, le=MAX_REPLICATIONS)
     seed: int = Field(default=42, ge=0, le=2**32 - 1)
+class SupplierIntelligenceRequest(_Strict):
+    """Validated supplier history for reliability analysis."""
+
+    orders: list[PurchaseOrderRecord] = Field(min_length=1, max_length=10000)
+    deliveries: list[SupplierDeliveryRecord] = Field(max_length=10000)

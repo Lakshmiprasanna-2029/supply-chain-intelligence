@@ -1,14 +1,15 @@
+
 """Decision services: tested domain functions wrapped with validation and lineage.
 
 These functions contain no HTTP code; the FastAPI layer and the dashboard both call them.
-Every response carries ``value_type`` (``forecast``, ``measured_backtest``,
-``calculated_estimate`` or ``simulated``), ``inputs_provenance`` where operational inputs are
-involved, and a :class:`LineageRecord`. Nothing here contacts external systems.
+Every response carries value type, input provenance and a lineage record.
+Nothing here contacts external systems.
 """
 
 from __future__ import annotations
 
 import math
+from dataclasses import asdict
 from datetime import date, datetime
 from typing import Any
 
@@ -20,9 +21,17 @@ from supply_chain.evaluation.report import build_report
 from supply_chain.forecasting.base import Forecaster, run_forecast
 from supply_chain.forecasting.baselines import MovingAverage, Naive, SeasonalNaive
 from supply_chain.inventory.recommend import recommend_replenishment
-from supply_chain.optimization.build import compare_policies, request_from_recommendations
+from supply_chain.optimization.build import (
+    compare_policies,
+    request_from_recommendations,
+)
 from supply_chain.optimization.solver import optimize, run_baseline
-from supply_chain.services.lineage import LineageRecord, NullTracker, Tracker, fingerprint
+from supply_chain.services.lineage import (
+    LineageRecord,
+    NullTracker,
+    Tracker,
+    fingerprint,
+)
 from supply_chain.services.schemas import (
     EvaluationRequest,
     ForecastRequest,
@@ -31,6 +40,7 @@ from supply_chain.services.schemas import (
     ModelName,
     OptimizationServiceRequest,
     SimulationServiceRequest,
+    SupplierIntelligenceRequest,
 )
 from supply_chain.simulation.engine import (
     DEFAULT_CASES,
@@ -38,6 +48,8 @@ from supply_chain.simulation.engine import (
     StressCase,
     run_simulation,
 )
+from supply_chain.suppliers.performance import calculate_supplier_performance
+from supply_chain.suppliers.scoring import rank_suppliers
 
 
 def _clean(value: Any) -> Any:
@@ -47,7 +59,9 @@ def _clean(value: Any) -> Any:
         return [_clean(v) for v in value]
     if isinstance(value, pd.Timestamp | datetime):
         return (
-            value.isoformat() if value.time() != datetime.min.time() else value.date().isoformat()
+            value.isoformat()
+            if value.time() != datetime.min.time()
+            else value.date().isoformat()
         )
     if isinstance(value, date):
         return value.isoformat()
@@ -59,45 +73,56 @@ def _clean(value: Any) -> Any:
 
 
 def records(frame: pd.DataFrame) -> list[dict[str, Any]]:
-    """JSON-safe list of row dicts (NaN -> None, timestamps -> ISO strings)."""
+    """Return JSON-safe row dictionaries."""
     return [_clean(row) for row in frame.to_dict(orient="records")]
 
 
 def history_to_panel(payload: HistoryPayload) -> pd.DataFrame:
     """Convert request histories into the demand-panel columns used by forecasting."""
     frames = []
-    for s in payload.series:
-        n = len(s.units)
+    for series in payload.series:
+        n = len(series.units)
         frames.append(
             pd.DataFrame(
                 {
-                    "stock_code": s.stock_code,
-                    "date": pd.date_range(s.start_date, periods=n, freq="D"),
-                    "units": np.asarray(s.units, dtype=float),
-                    "is_trading_day": s.trading if s.trading is not None else [True] * n,
-                    "price_last_observed": [np.nan if p is None else p for p in s.prices]
-                    if s.prices is not None
-                    else [np.nan] * n,
+                    "stock_code": series.stock_code,
+                    "date": pd.date_range(series.start_date, periods=n, freq="D"),
+                    "units": np.asarray(series.units, dtype=float),
+                    "is_trading_day": (
+                        series.trading
+                        if series.trading is not None
+                        else [True] * n
+                    ),
+                    "price_last_observed": (
+                        [np.nan if price is None else price for price in series.prices]
+                        if series.prices is not None
+                        else [np.nan] * n
+                    ),
                 }
             )
         )
     return pd.concat(frames, ignore_index=True)
 
 
-def make_model(name: ModelName, window: int = 28, season: int = 7) -> Forecaster:
+def make_model(
+    name: ModelName,
+    window: int = 28,
+    season: int = 7,
+) -> Forecaster:
     if name == "naive":
         return Naive()
     if name == "seasonal_naive":
         return SeasonalNaive(season)
     if name == "moving_average":
         return MovingAverage(window)
+
     from supply_chain.forecasting.gbm import GradientBoostingForecaster
 
     return GradientBoostingForecaster()
 
 
 class DecisionService:
-    """Facade used by the API and dashboard. ``tracker`` defaults to disabled tracking."""
+    """Facade used by the API and dashboard."""
 
     def __init__(self, tracker: Tracker | None = None) -> None:
         self.tracker: Tracker = tracker or NullTracker()
@@ -147,20 +172,26 @@ class DecisionService:
             },
             "observed_history",
             "forecast",
-            {"forecasts": records(out.forecasts), "metadata": out.metadata},
+            {
+                "forecasts": records(out.forecasts),
+                "metadata": out.metadata,
+            },
         )
 
     def evaluate(self, req: EvaluationRequest) -> dict[str, Any]:
         demand = history_to_panel(req)
         config = BacktestConfig(
-            horizon=req.horizon, n_origins=req.n_origins, step_days=req.step_days
+            horizon=req.horizon,
+            n_origins=req.n_origins,
+            step_days=req.step_days,
         )
-        models = [make_model(m) for m in req.models]
+        models = [make_model(model) for model in req.models]
         backtest = run_backtest(demand, models, config)
         report = build_report(backtest, demand, req.baseline)
+
         summary = {
-            k: report[k]
-            for k in (
+            key: report[key]
+            for key in (
                 "cutoffs",
                 "coverage",
                 "product_level",
@@ -169,10 +200,15 @@ class DecisionService:
                 "by_step",
             )
         }
+
         return self._finish(
             "evaluation",
             req,
-            {"backtest": config.to_dict(), "models": req.models, "baseline": req.baseline},
+            {
+                "backtest": config.to_dict(),
+                "models": req.models,
+                "baseline": req.baseline,
+            },
             "observed_history",
             "measured_backtest",
             summary,
@@ -180,28 +216,42 @@ class DecisionService:
         )
 
     def _estimates(self, req: InventoryRequest) -> pd.DataFrame:
-        return pd.DataFrame([e.model_dump() for e in req.estimates])
+        return pd.DataFrame([estimate.model_dump() for estimate in req.estimates])
 
     def inventory(self, req: InventoryRequest) -> dict[str, Any]:
-        recs = recommend_replenishment(req.scenario, self._estimates(req))
+        recommendations = recommend_replenishment(
+            req.scenario,
+            self._estimates(req),
+        )
         return self._finish(
             "inventory",
             req,
-            {"policy": "periodic_review_order_up_to", "scenario": req.scenario.name},
+            {
+                "policy": "periodic_review_order_up_to",
+                "scenario": req.scenario.name,
+            },
             req.scenario.provenance.value,
             "calculated_estimate",
-            {"recommendations": records(recs), "assumptions": req.scenario.assumptions},
+            {
+                "recommendations": records(recommendations),
+                "assumptions": req.scenario.assumptions,
+            },
         )
 
     def optimize(self, req: OptimizationServiceRequest) -> dict[str, Any]:
-        recs = recommend_replenishment(req.scenario, self._estimates(req))
+        recommendations = recommend_replenishment(
+            req.scenario,
+            self._estimates(req),
+        )
         request = request_from_recommendations(
             req.scenario,
-            recs,
+            recommendations,
             min_coverage=req.min_coverage,
             time_limit_seconds=req.time_limit_seconds,
         )
-        baseline, optimized = run_baseline(request), optimize(request)
+        baseline = run_baseline(request)
+        optimized = optimize(request)
+
         return self._finish(
             "optimization",
             req,
@@ -217,22 +267,85 @@ class DecisionService:
                 "optimized": optimized.model_dump(mode="json"),
                 "comparison": compare_policies(baseline, optimized),
             },
-            {"status": optimized.status.value, "objective": optimized.objective_value},
+            {
+                "status": optimized.status.value,
+                "objective": optimized.objective_value,
+            },
         )
 
     def simulate(self, req: SimulationServiceRequest) -> dict[str, Any]:
         cases = (
             DEFAULT_CASES
             if req.cases is None
-            else tuple(StressCase(**c.model_dump()) for c in req.cases)
+            else tuple(
+                StressCase(**case.model_dump())
+                for case in req.cases
+            )
         )
-        config = SimulationConfig(req.horizon_days, req.replications, req.seed)
-        frame = run_simulation(req.scenario, self._estimates(req), cases, config)
+        config = SimulationConfig(
+            req.horizon_days,
+            req.replications,
+            req.seed,
+        )
+        frame = run_simulation(
+            req.scenario,
+            self._estimates(req),
+            cases,
+            config,
+        )
         return self._finish(
             "simulation",
             req,
-            {"cases": [c.name for c in cases], "seed": req.seed, "replications": req.replications},
+            {
+                "cases": [case.name for case in cases],
+                "seed": req.seed,
+                "replications": req.replications,
+            },
             req.scenario.provenance.value,
             "simulated",
             {"rows": records(frame)},
+        )
+
+    def supplier_intelligence(
+        self,
+        req: SupplierIntelligenceRequest,
+    ) -> dict[str, Any]:
+        """Evaluate and rank suppliers using supplied purchase-order history."""
+
+        performances = calculate_supplier_performance(
+            req.orders,
+            req.deliveries,
+        )
+
+        # The performance calculator returns records grouped by supplier.
+        performance_records = (
+            list(performances.values())
+            if isinstance(performances, dict)
+            else list(performances)
+        )
+
+        rankings = rank_suppliers(performance_records)
+
+        return self._finish(
+            "supplier_intelligence",
+            req,
+            {
+                "scoring_weights": {
+                    "on_time": 0.40,
+                    "fulfilment": 0.35,
+                    "delay": 0.25,
+                },
+                "supplier_count": len(performance_records),
+            },
+            "user_supplied",
+            "calculated_estimate",
+            {
+                "performance": [
+                    asdict(item) for item in performance_records
+                ],
+                "rankings": [
+                    asdict(item) for item in rankings
+                ],
+            },
+            {"supplier_count": len(performance_records)},
         )

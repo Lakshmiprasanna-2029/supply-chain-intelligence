@@ -160,6 +160,88 @@ fixture demo. Independent QA suites live on the `phase/test-*` branches (`tests/
 
 Code: MIT (see [LICENSE](LICENSE)). Data: CC BY 4.0 (UCI Online Retail II, Chen 2012).
 
-## Author
 
-Mohammad Homaiyan — [@mmd607](https://github.com/mmd607)
+
+
+
+
+
+## Supplier Intelligence Extension
+
+This project extends the original supply-chain planning platform with a supplier intelligence module for evaluating supplier delivery reliability using purchase-order and delivery history.
+
+### Features
+
+- **CSV ingestion:** Load purchase-order and supplier-delivery records from separate CSV files.
+- **Data validation:** Validate required fields, unique purchase-order IDs, supplier references, delivery dates, and received quantities.
+- **Performance analytics:** Calculate on-time delivery rate, average delivery delay, fulfilment rate, pending orders, and quantity shortfall.
+- **Reliability scoring:** Calculate a weighted supplier score from 0 to 100.
+- **Supplier ranking:** Rank suppliers by reliability and identify suppliers with insufficient delivery history.
+- **API integration:** Expose supplier intelligence through a validated FastAPI endpoint.
+- **Lineage tracking:** Record input provenance and calculation metadata.
+
+### Reliability Scoring
+
+The supplier reliability score uses three weighted components:
+
+| Metric              | Weight |
+| ------------------- | -----: |
+| On-time delivery    |    40% |
+| Quantity fulfilment |    35% |
+| Delivery delay      |    25% |
+
+Supplier ratings are assigned using the following thresholds:
+
+- Excellent: 85–100
+- Good: 70–84.99
+- Average: 50–69.99
+- Poor: Below 50
+- Insufficient data: No completed deliveries
+
+These are configurable-style heuristic scoring assumptions, not industry-certified benchmarks.
+
+### API Endpoint
+
+`POST /api/v1/suppliers/intelligence`
+
+The endpoint accepts purchase-order and delivery records and returns supplier performance metrics, reliability scores, rankings, and lineage metadata.
+
+### Data Requirements
+
+Two CSV files are used:
+
+**Purchase orders CSV**
+
+Required columns:
+
+- `order_id`
+- `supplier_id`
+- `order_date`
+- `promised_date`
+- `ordered_quantity`
+- `unit_cost`
+
+**Supplier deliveries CSV**
+
+Required columns:
+
+- `order_id`
+- `actual_delivery_date`
+- `received_quantity`
+
+The current implementation supports one consolidated delivery record per purchase order. Pending orders are excluded from completed-delivery performance calculations.
+
+### Important Assumptions
+
+- Supplier performance is calculated from user-provided historical records.
+- Reliability scores are rule-based estimates, not machine-learning predictions.
+- Suppliers without completed deliveries are marked as having insufficient data.
+- Supplier reliability insights do not automatically modify procurement quantities or optimization decisions.
+
+### Testing
+
+The extension includes unit tests for performance calculations, reliability scoring, recommendation enrichment, and CSV ingestion, along with API integration tests.
+
+The complete project test suite passes: **371 tests**.
+
+###
