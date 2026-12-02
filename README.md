@@ -271,3 +271,12 @@ flowchart TD
 ```
 
 The supplier intelligence module enriches recommendations with supplier performance information without changing optimized order quantities.
+## Application Screenshots
+
+### Streamlit Dashboard
+
+![Supply Chain Intelligence Dashboard](docs/images/dashboard.png)
+
+### FastAPI Swagger Documentation
+
+![FastAPI API Documentation](docs/images/api_image.png)
